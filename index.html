@@ -605,22 +605,23 @@ tap.addEventListener('click',async e=>{
   tap.hidden=true;maskOn=null;edge=null;maskCv=null;maskBox=null;unzoom();sel={x:Math.round(x),y:Math.round(y)};ping(e.clientX-k.r.left,e.clientY-k.r.top);say('Finding what you tapped…');
   try{cfg();const [fu,mu]=await Promise.all([frameBlob().then(b=>fal.storage.upload(new File([b],'f.jpg',{type:'image/jpeg'}))),frameBlob(sel).then(b=>fal.storage.upload(new File([b],'m.jpg',{type:'image/jpeg'})))]);
     sel.frame=fu;
-    const id=await llm('What exactly is inside the red circle? Be specific (color, type).','Identify the object, person or body part inside the red circle in this frame. Reply ONLY JSON: {"label":"short specific name e.g. man\'s face","kind":"person|place|thing","behind":"what is visible behind/around it, for filling the space if removed","alts":["up to 3 other things the user may have meant at that exact spot, broader or narrower, e.g. the man\'s whole head, the whole man, his cap"]}',[mu],true);
+    const id=await llm('What exactly is inside the red circle? Be specific (color, type).','Identify the object, person or body part inside the red circle in this frame. Reply ONLY JSON: {"label":"short specific name e.g. man\'s face","kind":"person|place|thing","behind":"what is visible behind/around it, for filling the space if removed","concept":"1-3 word plain noun for a segmentation model, e.g. face, man, cap, mower handle","alts":["up to 3 other short nouns the user may have meant at that exact spot, broader or narrower, e.g. head, man, cap"]}',[mu],true);
     sel.label=id.label;sel.kind=id.kind||'thing';sel.behind=id.behind||'';sel.alts=(id.alts||[]).filter(a=>a&&a!==id.label).slice(0,3);
-    await segment(sel.label);
-    drawOv();$('kindpill').textContent=sel.kind[0].toUpperCase()+sel.kind.slice(1);$('what').textContent='Is this the '+sel.label+'?';say('');view('confirm');zoomTo();drawOv();drawAlts()}
+    await segment(id.concept||sel.label);
+    drawOv();$('kindpill').textContent=sel.kind[0].toUpperCase()+sel.kind.slice(1);$('what').textContent='Is this the '+sel.label+'?';say(sel.exact?'':'Couldn\'t outline it exactly. Zoomed to where you tapped. Pick an option below or type it.');view('confirm');zoomTo();drawOv();drawAlts()}
   catch(err){clearOv();view('select');say(errText(err),1)}});
-async function segment(label){maskOn=null;edge=null;maskCv=null;maskBox=null;sel.mask=null;
-  const seg=await quick('fal-ai/sam-3/image',{image_url:sel.frame,prompt:label,point_prompts:[{x:sel.x,y:sel.y,label:1}],apply_mask:false,return_multiple_masks:true,max_masks:4,include_scores:true,output_format:'png'}).catch(()=>null);
-  const ms=(seg&&seg.masks)||[];for(const m of ms){await loadMask(m.url);if(maskOn&&maskHas(sel.x,sel.y)){sel.mask=m.url;return}}
-  if(ms[0]){await loadMask(ms[0].url);sel.mask=ms[0].url}}
+async function segment(concept){maskOn=null;edge=null;maskCv=null;maskBox=null;sel.mask=null;sel.exact=false;
+  const pt=[{x:sel.x,y:sel.y,label:1}],base={image_url:sel.frame,apply_mask:false,return_multiple_masks:true,max_masks:4,output_format:'png'};
+  const runs=await Promise.all([quick('fal-ai/sam-3/image',{...base,prompt:concept,point_prompts:pt}).catch(()=>null),quick('fal-ai/sam-3/image',{...base,prompt:'',point_prompts:pt}).catch(()=>null)]);
+  for(const seg of runs){for(const m of ((seg&&seg.masks)||[])){await loadMask(m.url);if(maskOn&&maskHas(sel.x,sel.y)&&maskBox&&maskBox.w*maskBox.h<.92){sel.mask=m.url;sel.exact=true;return}}}
+  maskOn=null;edge=null;maskCv=null;maskBox=null}
 function maskHas(x,y){const k=rect();const mx=Math.round(x/k.vw*maskOn.W),my=Math.round(y/k.vh*maskOn.H);for(let dy=-6;dy<=6;dy+=3)for(let dx=-6;dx<=6;dx+=3){const xx=mx+dx,yy=my+dy;if(xx>=0&&yy>=0&&xx<maskOn.W&&yy<maskOn.H&&maskOn.on[yy*maskOn.W+xx])return true}return false}
 function drawAlts(){let box=$('altbox');if(!box){box=document.createElement('div');box.id='altbox';box.style.marginTop='10px';$('what').after(box)}box.innerHTML='';
   const h=document.createElement('p');h.style.cssText='margin:0 0 6px;font-size:13px;color:var(--dim)';h.textContent='Not quite? Pick what you meant:';box.appendChild(h);
   const c=document.createElement('div');c.className='chips';(sel.alts||[]).forEach(a=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>reselect(a);c.appendChild(b)});
   const t=document.createElement('input');t.placeholder='Or type it: e.g. his whole face';t.style.marginTop='8px';t.onkeydown=e=>{if(e.key==='Enter'&&t.value.trim())reselect(t.value.trim())};box.append(c,t)}
-async function reselect(label){say('Re-selecting the '+label+'…');try{const prev=sel.label;sel.alts=[prev,...(sel.alts||[])].filter(a=>a&&a!==label).slice(0,3);sel.label=label;unzoom();await segment(label);
-  $('what').textContent='Is this the '+label+'?';say('');zoomTo();drawOv();drawAlts()}catch(e){say(errText(e),1)}}
+async function reselect(label){const concept=label;say('Re-selecting the '+label+'…');try{const prev=sel.label;sel.alts=[prev,...(sel.alts||[])].filter(a=>a&&a!==label).slice(0,3);sel.label=label;unzoom();await segment(concept);
+  $('what').textContent='Is this the '+label+'?';say(sel.exact?'':'Couldn\'t outline it exactly. Zoomed to where you tapped. Pick an option below or type it.');zoomTo();drawOv();drawAlts()}catch(e){say(errText(e),1)}}
 function ping(px,py){tag.style.left=px+'px';tag.style.top=py+'px';tag.textContent='Scanning…';tag.style.display='block';sel.px=px;sel.py=py}
 
 /* outline */
