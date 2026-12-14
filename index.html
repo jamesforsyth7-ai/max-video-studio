@@ -283,7 +283,7 @@ body.rendering #pbar{width:280px}
 </style>
 <h3>Your renders</h3>
 <div id="lib"></div>
-<p id="libe">Nothing yet. Tip: start with a Photo (12 credits) to see the realism, then build your first ad.</p>
+<p id="libe">Nothing yet. Tip: start with a Photo (7 credits) to see the realism, then build your first ad.</p>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:45;background:#000b;display:none;align-items:flex-end;justify-content:center}
@@ -458,9 +458,9 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <div class="f4"><b>Photo Studio</b><span>Ultra-real photos. Fix one detail without re-making the whole image.</span></div>
 </div>
 <div class="lp"><h2>Simple pricing</h2><div class="lpp">
-<div><small>Starter</small><b>$19/mo</b><small>300 credits · ~2 ads</small></div>
-<div class="hot"><small>Pro · most popular</small><b>$49/mo</b><small>900 credits · ~6 ads</small></div>
-<div><small>Studio</small><b>$129/mo</b><small>2,600 credits · ~18 ads</small></div></div>
+<div><small>Starter</small><b>$19/mo</b><small>300 credits · ~3 ads</small></div>
+<div class="hot"><small>Pro · most popular</small><b>$49/mo</b><small>900 credits · ~10 ads</small></div>
+<div><small>Studio</small><b>$129/mo</b><small>2,600 credits · ~28 ads</small></div></div>
 <p style="font-size:13px;color:#9fb0a8;margin-top:10px">Need more? 100 credits for $6. Failed renders are refunded automatically.</p></div>
 <div class="ft"><span>© Dream Chase OS</span><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:lawntothemax@gmail.com">Support</a></div>
 </div>
@@ -700,7 +700,7 @@ async function planShots(){const sc=W.script||$('w_script').value.trim();W.scrip
   catch(e){W.shots=null;alertw(errText(e))}
   $('wnext').disabled=false;wshow()}
 const secs=t=>Math.max(1,t.split(/\s+/).length/2.5);
-function shotCost(s){const d=secs(s.text),v=Math.ceil(d*15/60);if(s.type==='talk')return v;return 12+(s.char==='ai'?12:0)+(d<=5?25:50)+v}
+function shotCost(s){const d=secs(s.text),v=Math.ceil(d*15/80);if(s.type==='talk')return v;return 7+(s.char==='ai'?7:0)+(d<=5?15:30)+v}
 function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
   W.shots.forEach((s,i)=>{tot+=shotCost(s);const c=document.createElement('div');c.className='shot';
     const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~'+shotCost(s)+' cr';
@@ -711,7 +711,7 @@ function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
       if(s.char==='upload'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.marginTop='8px';f.onchange=async()=>{try{cfg();s.charUrl=await fal.storage.upload(f.files[0]);lab.textContent='Character uploaded ✓'}catch(e){alertw(errText(e))}};c.appendChild(f)}
       if(s.char==='ai'){const d=document.createElement('input');d.style.marginTop='8px';d.placeholder='Describe them: e.g. friendly crew member, 25, green polo';d.value=s.charDesc;d.oninput=()=>{s.charDesc=d.value;s.charUrl=null};c.appendChild(d)}}
     box.appendChild(c)});
-  $('w_cost').textContent='Estimated: ~'+(tot+12)+' credits ('+W.shots.filter(s=>s.type==='talk').length+' on-camera, '+W.shots.filter(s=>s.type==='broll').length+' B-roll)'}
+  $('w_cost').textContent='Estimated: ~'+(tot+8)+' credits ('+W.shots.filter(s=>s.type==='talk').length+' on-camera, '+W.shots.filter(s=>s.type==='broll').length+' B-roll)'}
 
 /* big progress */
 let BP=null;
@@ -827,7 +827,7 @@ $('cred').onclick=()=>openSheet('plans');
 async function refreshMe(){try{ME=await fn('me');{const m=$('mtstat');if(m){m.innerHTML='';const a=document.createElement('span');a.textContent=(ME.heygen&&ME.avatar_id?'✓ Your avatar linked':'○ Avatar not linked')+' · '+(ME.voice_id?'✓ Your voice ready':'○ Voice not set up');m.appendChild(a);if(!(ME.heygen&&ME.avatar_id)||!ME.voice_id){const l=document.createElement('button');l.textContent='Set up';l.style.cssText='min-height:30px;font-size:12px;margin-left:8px;padding:0 10px';l.onclick=()=>openSheet(!(ME.heygen&&ME.avatar_id)?'avatar':'voice');m.appendChild(l)}}}$('cred').hidden=false;$('cred').textContent=ME.credits+' credits';$('a_cred').textContent=ME.credits;$('a_plan').textContent=ME.plan[0].toUpperCase()+ME.plan.slice(1);$('a_email').textContent=ME.email||'';
   if(ME.pending&&ME.pending.length)say('Studio is finishing setup ('+ME.pending.join(', ')+'). Some features will turn on shortly.')}catch(e){}}
 const INC={starter:['Ad Builder + script scoring','Ultra-real photos & tap-to-fix','Your face & voice','Commercial use'],pro:['Everything in Starter','3x the credits','Premium 10s scenes','Dream voice calls'],studio:['Everything in Pro','Best price per credit','Made for agencies & teams','Priority renders'],pack100:['Use on anything','Stack with any plan']};
-const PLANS=[['starter','Starter','$19/mo','300 credits a month · about 2 ads'],['pro','Pro','$49/mo','900 credits a month · about 6 ads · most popular'],['studio','Studio','$129/mo','2,600 credits a month · about 18 ads'],['pack100','Credit pack','$6','100 credits, one time']];
+const PLANS=[['starter','Starter','$19/mo','300 credits a month · about 3 ads'],['pro','Pro','$49/mo','900 credits a month · about 10 ads · most popular'],['studio','Studio','$129/mo','2,600 credits a month · about 28 ads'],['pack100','Credit pack','$6','100 credits, one time']];
 $('plans').innerHTML=PLANS.map(p=>'<div class="plan'+(p[0]==='pro'?' hot':'')+'"><h4>'+p[1]+'<b>'+p[2]+'</b></h4><p>'+p[3]+'</p><ul class="pinc">'+INC[p[0]].map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="'+(p[0]==='pro'?'p':'')+'" data-plan="'+p[0]+'">'+(p[0]==='pack100'?'Buy credits':'Choose '+p[1])+'</button></div>').join('');
 $('plans').querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.textContent='Opening checkout…';try{const {url}=await fn('checkout',{plan:b.dataset.plan});location.href=url}catch(e){b.textContent=e.message}});
 $('a_bill').onclick=async()=>{try{const {url}=await fn('portal');location.href=url}catch(e){$('a_bill').textContent=e.message}};
@@ -965,7 +965,7 @@ $('conns').innerHTML='';CONN.forEach(c=>{const r=document.createElement('div');r
   if(c[4]==='live'){b.textContent='Connect';b.className='p';b.onclick=()=>openSheet(c[5])}else{b.textContent='Notify me';b.onclick=async()=>{const {data:{session}}=await sb.auth.getSession();if(session)await sb.from('studio_waitlist').upsert({user_id:session.user.id,connector:c[1]});b.textContent='On the list ✓'}}
   $('conns').appendChild(r)});
 /* faq */
-const FAQ=[['What is a credit?','Credits pay for AI renders. A 5-second clip is about 25 credits, a photo is 12, a full 30-second ad is about 140. Voice calls with Dream: 3 free minutes every month, then 7 credits a minute. Failed renders are refunded automatically.'],
+const FAQ=[['What is a credit?','Credits pay for AI renders. A 5-second clip is about 15 credits, a photo is 7, a full 30-second ad is about 90. Voice calls with Dream: 3 free minutes every month, then 5 credits a minute. Failed renders are refunded automatically.'],
  ['Do I need HeyGen or ElevenLabs?','No for scenes and photos. For videos with you on camera, link your own HeyGen twin so it looks exactly like you. Your voice clone is made right in the app.'],
  ['Can I fix one thing without redoing everything?','Yes. Tap any person, object or place in a video or photo, choose Remove, Change, Replace or Enhance, and only that part is redrawn.'],
  ['Is my work saved?','Every render and draft saves to your account and this device. Stay logged in until you log out.'],
@@ -989,7 +989,7 @@ const INFO={
  'Ad Builder':['Turn a goal into a finished ad.',['Pick your goal, client and platform (Meta, TikTok, Reels, Shorts)','AI scores your script out of 10 and shows fixes — approve or keep yours','Shot plan with cost per clip, then voice, avatar, B-roll, music and edit — done','Edit any clip or the music later and rebuild only what changed']],
  'You, on camera':['Be in every ad without filming every ad.',['Link your HeyGen twin once — it looks exactly like you','Clone your voice in 60 seconds right in the app','Only the talking moments use your twin, so it costs less','B-roll fills the rest under your voice']],
  'Tap to fix':['Fix the one thing that\'s off.',['Tap any person, object or place in a video or photo','It outlines it and names it so you know it got it right','Remove, Change, Replace or Enhance — just that part','Every fix is a new version you can go back to']],
- 'Photo Studio':['Ultra-real photos, perfected.',['Describe it or upload your own photo','Tap a detail and change only that — no full redo','Matches the light, shadows and grain of the photo','About 12 credits a photo']]};
+ 'Photo Studio':['Ultra-real photos, perfected.',['Describe it or upload your own photo','Tap a detail and change only that — no full redo','Matches the light, shadows and grain of the photo','About 7 credits a photo']]};
 function lpOpen(t,d,list,go){$('lpi_t').textContent=t;$('lpi_d').textContent=d;const ul=$('lpi_l');ul.innerHTML='';(list||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});$('lpi_go').textContent=go?'Continue':'Create my free account';$('lpi_go').onclick=go||signupFocus;$('lpi').classList.add('on')}
 function signupFocus(){$('lpi').classList.remove('on');$('auth').scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('au_e').focus(),350)}
 $('lpi_x').onclick=()=>$('lpi').classList.remove('on');$('lpi').onclick=e=>{if(e.target.id==='lpi')$('lpi').classList.remove('on')};
