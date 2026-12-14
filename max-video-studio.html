@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Max Video Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--card:#171b22;--line:#2a313c;--ink:#eef1f5;--dim:#9aa4b2;--acc:#00a05a;--warn:#ffb400;--bad:#e6261f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:16px}
+h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+h2{font-size:20px;margin:0 0 10px}
+p.s{color:var(--dim);margin:0 0 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+input,textarea,select{width:100%;font:16px Figtree,sans-serif;background:#0b0e12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:80px}
+button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.g{background:#252c37}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stage{position:relative;background:#000;border-radius:12px;overflow:hidden}
+.stage video{display:block;width:100%;max-height:70vh}
+#mask{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.55;pointer-events:none;filter:sepia(1) saturate(8) hue-rotate(80deg)}
+#dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid var(--warn);border-radius:50%;display:none;pointer-events:none}
+.selecting .stage{outline:3px dashed var(--warn);cursor:crosshair}
+#status{margin-top:10px;color:var(--warn);min-height:24px}
+.chips button{background:#252c37}.chips button.on{background:var(--acc)}
+#hist{display:flex;gap:8px;overflow-x:auto;padding-top:6px}
+#hist button{flex:none;font-size:14px}
+.note{font-size:13px;color:var(--dim)}
+label{display:block;font-size:14px;color:var(--dim);margin:8px 0 4px}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>Max Video Studio</h1>
+<p class="s">Generate a video, tap anything that looks off, and change only that.</p>
+
+<section>
+<h2>1 · Your fal.ai key</h2>
+<input id="key" type="password" placeholder="Paste FAL key (saved only in this browser)">
+<p class="note">Get it at fal.ai → Dashboard → Keys. Don't share this page with your key saved in it.</p>
+</section>
+
+<section>
+<h2>2 · Start a video</h2>
+<label for="prompt">Generate from a prompt</label>
+<textarea id="prompt" placeholder="Handheld phone footage, sunny Georgia driveway, landscaper in green polo spreading fresh brown mulch around boxwoods, natural skin texture, real shadows, no smoothing"></textarea>
+<label for="model">Model (any fal video model ID)</label>
+<input id="model" value="fal-ai/wan-vace-14b">
+<div class="row"><button id="gen">Generate</button></div>
+<label for="file">…or upload your own clip</label>
+<input id="file" type="file" accept="video/*">
+</section>
+
+<section id="ed">
+<h2>3 · Tap to fix</h2>
+<div class="stage" id="stage">
+<video id="vid" controls playsinline crossorigin="anonymous"></video>
+<video id="mask" muted playsinline crossorigin="anonymous"></video>
+<div id="dot"></div>
+</div>
+<div class="row">
+<button id="sel" class="g" disabled>Select something</button>
+<button id="dl" class="g" disabled>Open video</button>
+</div>
+<div id="status"></div>
+
+<div id="confirm" hidden>
+<p><b>Your selection is highlighted in green.</b> What is it?</p>
+<div class="row chips" id="kind">
+<button data-k="person">Person</button><button data-k="place">Place</button><button data-k="thing">Thing</button>
+</div>
+<div class="row"><button id="yes">Yes, that's it</button><button id="no" class="g">No, re-select</button></div>
+</div>
+
+<div id="action" hidden>
+<p><b>What do you want to do to this <span id="kn">thing</span>?</b></p>
+<div class="row chips" id="act">
+<button data-a="remove">Take out</button><button data-a="replace">Replace</button><button data-a="change">Make it different</button>
+</div>
+<textarea id="instr" placeholder="Describe the change (e.g. make his shirt a green Lawn to the Max polo)" hidden></textarea>
+<label for="res">Quality</label>
+<select id="res"><option value="480p">480p — cheapest preview (about $0.04/sec)</option><option value="720p" selected>720p — final (about $0.08/sec)</option></select>
+<div class="row"><button id="go">Apply change</button></div>
+</div>
+
+<label>Versions (tap to go back)</label>
+<div id="hist"></div>
+</section>
+
+<p class="note">Tracks the selection with SAM 2 and re-generates only that area with Wan VACE inpainting, both on fal.ai. The rest of each frame is kept from your video.</p>
+</main>
+
+<script type="module">
+import { fal } from "https://cdn.jsdelivr.net/npm/@fal-ai/client@1/+esm";
+{
+const $=id=>document.getElementById(id);
+const vid=$('vid'),mask=$('mask'),dot=$('dot'),st=$('status');
+let cur=null,pt=null,maskUrl=null,kind=null,act=null,hist=[],selecting=false;
+const say=t=>st.textContent=t;
+try{$('key').value=localStorage.getItem('falkey')||''}catch(e){}
+$('key').onchange=()=>{try{localStorage.setItem('falkey',$('key').value.trim())}catch(e){}};
+const cfg=()=>{const k=$('key').value.trim();if(!k){say('Paste your fal.ai key first.');throw 0}fal.config({credentials:k})};
+const run=async(model,input,label)=>{cfg();say(label+'…');
+  const r=await fal.subscribe(model,{input,logs:true,onQueueUpdate:u=>{if(u.status==='IN_QUEUE')say(label+' — waiting in line…');if(u.status==='IN_PROGRESS')say(label+' — working…')}});
+  return r.data};
+function load(url,name){cur=url;vid.src=url;resetSel();hist.push({url,name});drawHist();$('sel').disabled=false;$('dl').disabled=false}
+function drawHist(){$('hist').innerHTML='';hist.forEach((h,i)=>{const b=document.createElement('button');b.className='g';b.textContent=(i+1)+'. '+h.name;b.onclick=()=>{cur=h.url;vid.src=h.url;resetSel()};$('hist').appendChild(b)})}
+function resetSel(){pt=null;maskUrl=null;mask.removeAttribute('src');mask.load();dot.style.display='none';$('confirm').hidden=true;$('action').hidden=true;setSel(false)}
+function setSel(on){selecting=on;$('ed').classList.toggle('selecting',on);$('sel').textContent=on?'Tap the person, place or thing…':'Select something'}
+
+$('gen').onclick=async()=>{const p=$('prompt').value.trim();if(!p)return say('Write a prompt first.');
+  $('gen').disabled=true;try{const d=await run($('model').value.trim(),{prompt:p},'Generating');load(d.video.url,'generated');say('Done. Tap "Select something" to fix any detail.')}catch(e){if(e)say('Generate failed: '+(e.message||e))}$('gen').disabled=false};
+
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{cfg();say('Uploading…');const u=await fal.storage.upload(f);load(u,'upload');say('Uploaded. Tap "Select something".')}catch(e){if(e)say('Upload failed: '+(e.message||e))}};
+
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=cur;a.target='_blank';a.rel='noopener';a.click()};
+$('sel').onclick=()=>{resetSel();vid.pause();setSel(true);say('Pause on a frame where it shows clearly, then tap it.')};
+
+$('stage').addEventListener('click',async e=>{
+  if(!selecting)return;e.preventDefault();
+  const r=vid.getBoundingClientRect(),vw=vid.videoWidth,vh=vid.videoHeight;
+  const sc=Math.min(r.width/vw,r.height/vh),dw=vw*sc,dh=vh*sc,ox=(r.width-dw)/2,oy=(r.height-dh)/2;
+  const x=(e.clientX-r.left-ox)/sc,y=(e.clientY-r.top-oy)/sc;
+  if(x<0||y<0||x>vw||y>vh)return;
+  const fps=24,fi=Math.max(0,Math.round(vid.currentTime*fps));
+  pt={x:Math.round(x),y:Math.round(y),frame_index:fi,label:1};
+  dot.style.left=(e.clientX-r.left)+'px';dot.style.top=(e.clientY-r.top)+'px';dot.style.display='block';
+  setSel(false);vid.pause();
+  try{const d=await run('fal-ai/sam2/video',{video_url:cur,prompts:[pt],apply_mask:false},'Finding your selection in every frame');
+    maskUrl=d.video.url;mask.src=maskUrl;mask.currentTime=vid.currentTime;
+    say('');$('confirm').hidden=false}
+  catch(err){if(err)say('Selection failed: '+(err.message||err))}
+});
+vid.addEventListener('play',()=>{if(maskUrl){mask.currentTime=vid.currentTime;mask.play()}});
+vid.addEventListener('pause',()=>mask.pause());
+vid.addEventListener('seeked',()=>{if(maskUrl)mask.currentTime=vid.currentTime});
+
+const pick=(box,attr,cb)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(b.dataset[attr])});
+pick($('kind'),'k',k=>kind=k);
+pick($('act'),'a',a=>{act=a;const t=$('instr');t.hidden=a==='remove';t.placeholder=a==='replace'?'Replace it with… (e.g. a red wheelbarrow)':'Make it… (e.g. wear a green Lawn to the Max polo)'});
+$('yes').onclick=()=>{if(!kind)return say('Pick Person, Place or Thing.');$('kn').textContent=kind;$('confirm').hidden=true;$('action').hidden=false;say('')};
+$('no').onclick=()=>{resetSel();setSel(true);say('Tap it again — try the center of it.')};
+
+$('go').onclick=async()=>{
+  if(!act)return say('Pick Take out, Replace or Make it different.');
+  const ins=$('instr').value.trim();if(act!=='remove'&&!ins)return say('Describe the change.');
+  const base='photorealistic, real camera footage, natural skin texture and pores, real lighting and shadows matching the scene, no smoothing, no plastic look';
+  const prompt=act==='remove'?'The '+kind+' is gone. Seamless continuation of the surrounding background, same lighting, same camera motion. '+base
+    :(act==='replace'?'Replace the '+kind+' with '+ins+'. ':'The '+kind+': '+ins+'. ')+'Keep motion, position and lighting consistent with the scene. '+base;
+  $('go').disabled=true;
+  try{const d=await run('fal-ai/wan-vace-14b/inpainting',{prompt,video_url:cur,mask_video_url:maskUrl,match_input_num_frames:true,match_input_frames_per_second:true,resolution:$('res').value,video_quality:'high',negative_prompt:'blurry, smooth skin, plastic, waxy, cartoon, distorted face, extra fingers, flicker, artifacts'},'Re-generating only your selection');
+    load(d.video.url,act);say('Done — only your selection changed. Tap another thing to keep fixing, or use Versions to go back.')}
+  catch(e){if(e)say('Edit failed: '+(e.message||e))}
+  $('go').disabled=false};
+}
+</script>
+</body>
+</html>
