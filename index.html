@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dream Chase AI Studio</title>
+<meta name="theme-color" content="#060807">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060807;--s1:#0f1311;--s2:#171c19;--ln:#232a26;--ink:#f3f6f4;--dim:#8a958f;--acc:#34d888;--acc2:#0d3a24;--err:#ff6b5e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(140% 50% at 50% -8%,#0f3322 0,var(--bg) 55%) fixed;color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px)}
+button{font:700 16px Manrope,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--ln);border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.97)}button:disabled{opacity:.4}
+button.p{background:var(--acc);color:#03140b;border-color:var(--acc)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+textarea,input{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;resize:none}
+h3{font-size:13px;color:var(--dim);font-weight:700;margin:26px 2px 10px}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo{flex:1;font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1.1}
+.logo small{display:block;font-size:12px;color:var(--acc);font-weight:700;letter-spacing:0}
+.ib{min-height:42px;width:42px;padding:0;border-radius:12px;display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+</style>
+<header>
+<div class="logo">Dream Chase<small>AI Studio</small></div>
+<button class="ib" id="dlb" aria-label="Download video" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>
+<button class="ib" id="setb" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+
+<style>
+#stage{position:relative;aspect-ratio:16/9;max-height:62vh;width:100%;border-radius:22px;overflow:hidden;background:#000;border:1px solid var(--ln);box-shadow:0 24px 70px #000a}
+#stage video,#ov{position:absolute;inset:0;width:100%;height:100%}
+#stage video{object-fit:contain}
+#ov{pointer-events:none;z-index:2}
+#tap{position:absolute;inset:0;z-index:3}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim)}
+#empty b{display:block;color:var(--ink);font-size:28px;line-height:1.05;letter-spacing:-.03em;margin-bottom:6px}
+#ctr{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;display:flex;gap:10px;align-items:center;background:#000b;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:14px;padding:4px 10px}
+#pp{min-height:38px;width:38px;padding:0;border:0;background:none;font-size:15px}
+#bar{flex:1;accent-color:var(--acc);height:28px;padding:0;border:0;background:none}
+.sel #stage{border-color:var(--acc);box-shadow:0 0 0 3px #34d88855,0 24px 70px #000a}
+#tag{position:absolute;z-index:5;transform:translate(-50%,-130%);background:var(--acc);color:#03140b;font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;white-space:nowrap;display:none;box-shadow:0 6px 20px #0008}
+#busy{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:#000c;text-align:center;padding:20px}
+#busy.on{display:grid}
+#pct{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1}
+#pbar{width:220px;max-width:70vw;height:6px;border-radius:9px;background:#ffffff1a;margin:14px auto 10px;overflow:hidden}
+#pfill{height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .4s}
+#pst{font-weight:700}#psub{color:var(--dim);font-size:13px;margin-top:2px}
+</style>
+<div id="stage">
+<div id="empty"><div><b>Make it real.</b>Describe a shot below. Then tap anything in it to fix it.</div></div>
+<video id="vid" playsinline crossorigin="anonymous" preload="auto" hidden></video>
+<canvas id="ov"></canvas>
+<div id="tap" hidden></div>
+<div id="tag"></div>
+<div id="ctr" hidden><button id="pp" aria-label="Play">▶</button><input id="bar" type="range" min="0" max="1000" value="0" aria-label="Scrub"></div>
+<div id="busy"><div><div id="pct">0%</div><div id="pbar"><div id="pfill"></div></div><div id="pst">Starting</div><div id="psub"></div></div></div>
+</div>
+
+<style>
+#dock{background:var(--s1);border:1px solid var(--ln);border-radius:22px;padding:14px;margin-top:12px}
+#msg{font-size:14px;color:var(--dim);margin:0 0 10px}#msg:empty{display:none}
+#msg.e{color:var(--err)}
+.q{font-weight:800;font-size:18px;margin:0 0 10px;letter-spacing:-.01em;line-height:1.25}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{flex:1 1 auto;min-height:44px;font-size:15px}
+.chips button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.pill{display:inline-block;font-size:12px;font-weight:800;color:var(--acc);background:var(--acc2);border-radius:999px;padding:3px 9px;margin-bottom:8px}
+.final{background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:12px;font-size:15px;color:#d5ddd8}
+[data-v]{display:none}[data-v].on{display:block}
+</style>
+<div id="dock">
+<p id="msg"></p>
+
+<div data-v="create">
+<textarea id="prompt" rows="3" placeholder="What do you want to see? e.g. my crew laying fresh mulch at a nice house in Douglasville"></textarea>
+<div class="chips" id="tier" style="margin-top:10px"><button data-t="fast" class="on">Fast</button><button data-t="pro">Premium</button></div>
+<div class="row"><button class="p" id="gen">Continue</button><button id="upb" style="flex:0 0 auto">Upload</button></div>
+<input id="file" type="file" accept="video/*" hidden>
+</div>
+
+<div data-v="ask">
+<span class="pill" id="askpill">Director</span>
+<p class="q" id="askq"></p>
+<div class="chips" id="askopts"></div>
+<textarea id="askin" rows="2" style="margin-top:10px" placeholder="Or type your answer"></textarea>
+<div class="row"><button class="p" id="askgo">Answer</button><button id="askskip" style="flex:0 0 auto">Skip</button></div>
+</div>
+
+<div data-v="final">
+<span class="pill">Ready</span>
+<p class="q" id="finq">Here's exactly what I'll make:</p>
+<div class="final" id="fintext"></div>
+<div class="row"><button class="p" id="fingo">Render</button><button id="finedit" style="flex:0 0 auto">Edit</button></div>
+</div>
+
+<div data-v="ready">
+<p class="q">Something look off? Tap it.</p>
+<div class="row" style="margin-top:0"><button class="p" id="fix">Select in video</button><button id="new" style="flex:0 0 auto">New</button></div>
+</div>
+
+<div data-v="select">
+<p class="q">Slide to a clear frame, then tap the person, place or thing.</p>
+<div class="row" style="margin-top:0"><button id="cancel">Cancel</button></div>
+</div>
+
+<div data-v="confirm">
+<span class="pill" id="kindpill">Thing</span>
+<p class="q" id="what"></p>
+<div class="row" style="margin-top:0"><button class="p" id="yes">Yes, that's it</button><button id="retry">No, re-tap</button></div>
+</div>
+
+<div data-v="action">
+<p class="q">What do you want to do with the <span id="an"></span>?</p>
+<div class="chips" id="act"><button data-a="remove">Remove</button><button data-a="change">Change</button><button data-a="replace">Replace</button><button data-a="enhance">Enhance</button></div>
+<textarea id="instr" rows="2" style="margin-top:10px" hidden></textarea>
+<div class="row"><button class="p" id="go">Continue</button><button id="back" style="flex:0 0 auto">Back</button></div>
+</div>
+</div>
+
+<style>
+#lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:16px;overflow:hidden;cursor:pointer}
+.card video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;pointer-events:none}
+.card div{padding:8px 10px;font-size:13px;display:flex;gap:6px;align-items:center}
+.card span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfd8d3}
+.card button{min-height:32px;width:32px;padding:0;border-radius:9px;font-size:14px}
+.card.on{border-color:var(--acc)}
+#libe{color:var(--dim);font-size:14px}
+</style>
+<h3>Your renders</h3>
+<div id="lib"></div>
+<p id="libe">Nothing yet. Your videos show up here.</p>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:20;background:#000b;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet>div{width:100%;max-width:720px;background:var(--s1);border-radius:22px 22px 0 0;border:1px solid var(--ln);padding:20px 16px calc(env(safe-area-inset-bottom) + 16px)}
+#sheet label{display:block;font-size:13px;color:var(--dim);margin:12px 0 6px}
+#sheet small{color:var(--dim);font-size:13px;display:block;margin-top:6px}
+</style>
+<div id="sheet"><div>
+<p class="q">Settings</p>
+<label for="key">fal.ai key</label><input id="key" type="password" autocomplete="off" placeholder="Paste key">
+<small>Saved only on this device.</small>
+<label for="mf">Fast model</label><input id="mf" value="lightricks/ltx-2.5/text-to-video/fast">
+<label for="mp">Premium model</label><input id="mp" value="fal-ai/kling-video/v2.6/pro/text-to-video">
+<div class="row"><button class="p" id="save">Done</button></div>
+</div></div>
+
+</main>
+
+<script type="module">
+import { fal } from "https://cdn.jsdelivr.net/npm/@fal-ai/client@1/+esm";
+{
+const $=id=>document.getElementById(id);
+const vid=$('vid'),ov=$('ov'),tap=$('tap'),tag=$('tag'),msg=$('msg');
+const LLM='google/gemini-2.5-flash';
+const S={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+['key','mf','mp'].forEach(k=>{const v=S.get('dcs_'+k)||S.get('mvs_'+k);if(v)$(k).value=v});
+if(!$('key').value&&S.get('falkey'))$('key').value=S.get('falkey');
+if(S.get('dcs_mf')===null&&$('mf').value==='fal-ai/wan-vace-14b')$('mf').value='lightricks/ltx-2.5/text-to-video/fast';
+let lib=[];try{lib=JSON.parse(S.get('dcs_lib')||'[]')}catch(e){}
+let cur=null,tier='fast',sel=null,act=null,flow=null,hist=[],tick=null;
+
+const say=(t,e)=>{msg.textContent=t||'';msg.className=e?'e':''};
+const view=v=>{document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
+const chips=(box,attr,cb)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr])});
+const errText=e=>{const d=e&&e.body&&e.body.detail;return d?(typeof d==='string'?d:(Array.isArray(d)?d.map(x=>x.msg||JSON.stringify(x)).join('; '):JSON.stringify(d))):(e&&e.message)||String(e)};
+function cfg(){const k=$('key').value.trim();if(!k){$('sheet').classList.add('on');throw new Error('Add your fal.ai key first (Settings).')}fal.config({credentials:k})}
+
+/* progress */
+function prog(on,label,est){const b=$('busy');clearInterval(tick);if(!on){b.classList.remove('on');return}
+  b.classList.add('on');const s=Date.now();let st='queue';prog.set=x=>st=x;
+  const draw=p=>{$('pct').textContent=Math.floor(p)+'%';$('pfill').style.width=p+'%'};
+  draw(0);$('pst').textContent=label;
+  tick=setInterval(()=>{const t=(Date.now()-s)/1000;let p=st==='queue'?Math.min(8,t*.8):8+87*(1-Math.exp(-t/est));draw(p);
+    $('psub').textContent=(st==='queue'?'In line':p<60?'Rendering':'Finishing')+' · '+Math.round(t)+'s'},300);
+  prog.done=()=>{clearInterval(tick);draw(100);$('pst').textContent='Done';$('psub').textContent='Sent to your studio'}}
+async function run(model,input,label,est){cfg();prog(true,label,est);
+  try{const r=await fal.subscribe(model,{input,onQueueUpdate:u=>{if(u.status!=='IN_QUEUE')prog.set('run')}});prog.done();await new Promise(r=>setTimeout(r,700));return r.data}
+  finally{prog(false)}}
+async function quick(model,input){cfg();return (await fal.subscribe(model,{input})).data}
+async function llm(prompt,system,images){const d=await quick('openrouter/router/vision',{model:LLM,prompt,system_prompt:system,image_urls:images||[],temperature:.4});
+  const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
+
+/* settings */
+$('setb').onclick=()=>$('sheet').classList.add('on');
+$('save').onclick=()=>{['key','mf','mp'].forEach(k=>S.set('dcs_'+k,$(k).value.trim()));$('sheet').classList.remove('on')};
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('save').click()};
+
+/* player + library */
+function load(url){cur=url;vid.src=url;vid.hidden=false;$('empty').hidden=true;$('ctr').hidden=false;$('dlb').hidden=false;sel=null;view('ready');drawLib();
+  vid.onloadedmetadata=()=>{if(vid.videoWidth)$('stage').style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight}}
+function save(url,name){lib.unshift({url,name,t:Date.now()});lib=lib.slice(0,60);S.set('dcs_lib',JSON.stringify(lib));load(url)}
+function drawLib(){$('libe').hidden=lib.length>0;$('lib').innerHTML='';lib.forEach(r=>{const c=document.createElement('div');c.className='card'+(r.url===cur?' on':'');
+  const v=document.createElement('video');v.src=r.url+'#t=0.1';v.muted=true;v.playsInline=true;v.preload='metadata';
+  const f=document.createElement('div');const s=document.createElement('span');s.textContent=r.name;const d=document.createElement('button');d.textContent='↓';d.setAttribute('aria-label','Download');
+  d.onclick=e=>{e.stopPropagation();dl(r.url)};f.append(s,d);c.append(v,f);c.onclick=()=>{load(r.url);window.scrollTo({top:0,behavior:'smooth'})};$('lib').appendChild(c)})}
+async function dl(url){try{say('Preparing download…');const b=await (await fetch(url)).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dream-chase-'+Date.now()+'.mp4';document.body.appendChild(a);a.click();a.remove();say('')}catch(e){window.open(url,'_blank');say('')}}
+$('dlb').onclick=()=>dl(cur);
+$('pp').onclick=()=>vid.paused?vid.play():vid.pause();
+vid.onplay=()=>{$('pp').textContent='❚❚';clearOv()};vid.onpause=()=>$('pp').textContent='▶';
+vid.ontimeupdate=()=>{if(vid.duration)$('bar').value=vid.currentTime/vid.duration*1000};
+$('bar').oninput=()=>{if(vid.duration){vid.pause();clearOv();vid.currentTime=$('bar').value/1000*vid.duration}};
+
+/* director: question loop */
+const DIRECTOR=`You are the director inside Dream Chase AI Studio, a hyper-realistic AI video tool. Your job: turn the user's request into a perfect, specific instruction. If anything important is missing or unclear (for a new video: subject, action, setting, time of day, camera style, mood; for an edit: exact look, color, material, what replaces it), ask ONE short question with 2-4 tap options. Ask at most 3 questions total; after 3 answers you must be ready. Never ask about things already answered. When ready, write the final instruction: for a new video, a rich realistic prompt (real camera footage, natural skin texture, real lighting, no smoothing); for an edit, an instruction that names the exact object and says everything else in the video must stay identical. Reply ONLY JSON: {"ready":bool,"question":"","options":[""],"final":"","summary":"one plain sentence of what will be made"}`;
+async function step(){try{say('');const ctx=flow.type==='create'?'NEW VIDEO request: '+flow.req:'EDIT request. Selected: '+sel.label+' ('+sel.kind+'). Action: '+flow.act+'. User says: '+(flow.req||'(nothing)');
+  const qa=hist.map((h,i)=>'Q'+(i+1)+': '+h.q+' A: '+h.a).join('\n');
+  busyMini(true);const r=await llm(ctx+(qa?'\n'+qa:'')+'\nQuestions asked so far: '+hist.length,DIRECTOR,flow.type==='edit'&&sel.frame?[sel.frame]:[]);busyMini(false);
+  if(!r.ready&&hist.length<3&&r.question){$('askq').textContent=r.question;$('askin').value='';const o=$('askopts');o.innerHTML='';(r.options||[]).slice(0,4).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(t);o.appendChild(b)});$('askpill').textContent='Question '+(hist.length+1);flow.q=r.question;view('ask');if(flow.type==='edit')drawOv()}
+  else{flow.final=r.final||flow.req;$('fintext').textContent=r.summary||flow.final;view('final');if(flow.type==='edit')drawOv()}}
+  catch(e){busyMini(false);say(errText(e),1)}}
+function busyMini(on){say(on?'Thinking…':'')}
+function answer(a){if(!a)return;hist.push({q:flow.q,a});step()}
+$('askgo').onclick=()=>answer($('askin').value.trim());
+$('askskip').onclick=()=>{hist.push({q:flow.q,a:'You decide what looks most real.'});step()};
+$('finedit').onclick=()=>{if(flow.type==='create')view('create');else view('action')};
+
+/* create */
+chips($('tier'),'t',t=>tier=t);
+$('gen').onclick=()=>{const p=$('prompt').value.trim();if(!p)return say('Tell me what you want to see.',1);flow={type:'create',req:p};hist=[];step()};
+$('fingo').onclick=async()=>{if(flow.type==='create'){const m=tier==='pro'?$('mp').value.trim():$('mf').value.trim();
+    try{const d=await run(m,{prompt:flow.final},'Rendering your video',tier==='pro'?80:45);save(d.video.url,flow.req.slice(0,40))}catch(e){view('final');say(errText(e),1)}}
+  else render()};
+$('upb').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{cfg();say('Uploading…');const u=await fal.storage.upload(f);say('');save(u,f.name.slice(0,40))}catch(e){say(errText(e),1)}};
+$('new').onclick=()=>{view('create');say('')};
+
+/* select */
+$('fix').onclick=()=>{vid.pause();view('select');say('')};
+$('cancel').onclick=()=>view('ready');
+$('retry').onclick=()=>{clearOv();view('select')};
+function rect(){const r=$('stage').getBoundingClientRect(),vw=vid.videoWidth,vh=vid.videoHeight,sc=Math.min(r.width/vw,r.height/vh);return{r,sc,ox:(r.width-vw*sc)/2,oy:(r.height-vh*sc)/2,vw,vh}}
+function frameBlob(mark){const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;const g=c.getContext('2d');g.drawImage(vid,0,0);
+  if(mark){const R=Math.max(14,c.width/40);g.lineWidth=R/3;g.strokeStyle='#ff0033';g.beginPath();g.arc(mark.x,mark.y,R,0,7);g.stroke()}
+  return new Promise(res=>c.toBlob(res,'image/jpeg',.9))}
+tap.addEventListener('click',async e=>{
+  const k=rect();if(!k.vw)return;const x=(e.clientX-k.r.left-k.ox)/k.sc,y=(e.clientY-k.r.top-k.oy)/k.sc;if(x<0||y<0||x>k.vw||y>k.vh)return;
+  tap.hidden=true;sel={x:Math.round(x),y:Math.round(y)};ping(e.clientX-k.r.left,e.clientY-k.r.top);say('Finding what you tapped…');
+  try{cfg();const [fu,mu]=await Promise.all([frameBlob().then(b=>fal.storage.upload(new File([b],'f.jpg',{type:'image/jpeg'}))),frameBlob(sel).then(b=>fal.storage.upload(new File([b],'m.jpg',{type:'image/jpeg'})))]);
+    sel.frame=fu;
+    const [seg,id]=await Promise.all([
+      quick('fal-ai/sam-3/image',{image_url:fu,point_prompts:[{x:sel.x,y:sel.y,label:1}],apply_mask:false,output_format:'png'}).catch(()=>null),
+      llm('What exactly is inside the red circle? Be specific (color, type).','Identify the object, person or place inside the red circle in this video frame. Reply ONLY JSON: {"label":"short specific name e.g. orange traffic cone","kind":"person|place|thing","behind":"what is visible behind/around it, for filling the space if removed"}',[mu])]);
+    sel.label=id.label;sel.kind=id.kind||'thing';sel.behind=id.behind||'';
+    sel.mask=seg&&seg.masks&&seg.masks[0]?seg.masks[0].url:null;
+    if(sel.mask)await loadMask(sel.mask);
+    drawOv();$('kindpill').textContent=sel.kind[0].toUpperCase()+sel.kind.slice(1);$('what').textContent='Is this the '+sel.label+'?';say('');view('confirm');drawOv()}
+  catch(err){clearOv();view('select');say(errText(err),1)}});
+function ping(px,py){tag.style.left=px+'px';tag.style.top=py+'px';tag.textContent='Scanning…';tag.style.display='block';sel.px=px;sel.py=py}
+
+/* outline */
+let edge=null;
+function loadMask(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height,on=new Uint8Array(W*H);let alpha=false;for(let i=3;i<d.length;i+=16)if(d[i]<128){alpha=true;break}
+  for(let i=0;i<W*H;i++){const j=i*4;on[i]=alpha?d[j+3]>128:(d[j]+d[j+1]+d[j+2])>384}
+  const o=document.createElement('canvas');o.width=W;o.height=H;const og=o.getContext('2d'),od=og.createImageData(W,H);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!on[i])continue;const j=i*4;const b=!on[i-1]||!on[i+1]||!on[i-W]||!on[i+W];
+    if(b){od.data[j]=52;od.data[j+1]=255;od.data[j+2]=150;od.data[j+3]=255}else{od.data[j]=52;od.data[j+1]=216;od.data[j+2]=136;od.data[j+3]=70}}
+  og.putImageData(od,0,0);edge=o;res()};im.onerror=()=>{edge=null;res()};im.src=url})}
+function drawOv(){const k=rect(),r=k.r;ov.width=r.width*devicePixelRatio;ov.height=r.height*devicePixelRatio;const g=ov.getContext('2d');g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);g.clearRect(0,0,r.width,r.height);
+  if(edge){g.shadowColor='#34d888';g.shadowBlur=12;g.drawImage(edge,k.ox,k.oy,k.vw*k.sc,k.vh*k.sc);g.drawImage(edge,k.ox,k.oy,k.vw*k.sc,k.vh*k.sc)}
+  if(sel&&sel.label){tag.textContent=sel.label;tag.style.display='block'}}
+function clearOv(){const g=ov.getContext('2d');g.clearRect(0,0,ov.width,ov.height);tag.style.display='none';edge=edge&&sel?edge:null}
+window.addEventListener('resize',()=>{if(sel&&sel.label&&!$('tap').hidden===false)drawOv()});
+
+/* action */
+$('yes').onclick=()=>{$('an').textContent=sel.label;act=null;$('act').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('instr').hidden=true;$('instr').value='';flow={type:'edit'};view('action');drawOv()};
+$('back').onclick=()=>{view('confirm');drawOv()};
+chips($('act'),'a',a=>{act=a;const t=$('instr');t.hidden=a==='remove';t.placeholder={change:'How should it change? e.g. make it a green Lawn to the Max polo',replace:'Replace it with… e.g. a red wheelbarrow full of mulch',enhance:'What to improve? e.g. sharper, more realistic, richer color'}[a]||''});
+$('go').onclick=()=>{if(!act)return say('Pick Remove, Change, Replace or Enhance.',1);const ins=$('instr').value.trim();
+  if(act==='remove'){flow={type:'edit',act,req:'remove it'};$('fintext').textContent='Remove the '+sel.label+' from the whole video and fill the space with '+(sel.behind||'the natural background')+'. Nothing else changes.';flow.final='';view('final');drawOv();return}
+  if(act!=='enhance'&&!ins)return say('Describe what you want.',1);flow={type:'edit',act,req:ins||'make it look more real and detailed'};hist=[];step()};
+
+async function render(){try{let d;
+  if(flow.act==='remove')d=await run('fal-ai/void-video-inpainting',{video_url:cur,mask_prompt:'the '+sel.label,prompt:sel.behind||'natural background continuing seamlessly, same lighting'},'Removing the '+sel.label,60);
+  else d=await run('fal-ai/wan-vace-apps/video-edit',{video_url:cur,prompt:flow.final+' Keep every other person, object, the background, camera motion and lighting exactly the same. Photorealistic, natural skin texture, no smoothing.',video_type:sel.kind==='person'?'human':'auto',resolution:'720p'},(flow.act[0].toUpperCase()+flow.act.slice(1))+' the '+sel.label,100);
+  save(d.video.url,flow.act+' '+sel.label);say('Done. Only the '+sel.label+' was touched.')}
+  catch(e){view('final');drawOv();say(errText(e),1)}}
+
+drawLib();if(lib[0])load(lib[0].url);else view('create');
+if(!$('key').value)setTimeout(()=>$('sheet').classList.add('on'),400);
+}
+</script>
+</body>
+</html>
