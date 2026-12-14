@@ -174,7 +174,6 @@ import { fal } from "https://cdn.jsdelivr.net/npm/@fal-ai/client@1/+esm";
 {
 const $=id=>document.getElementById(id);
 const vid=$('vid'),ov=$('ov'),tap=$('tap'),tag=$('tag'),msg=$('msg');
-const LLM='google/gemini-2.5-flash';
 const S={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 ['key','mf','mp','hk','ek','ev'].forEach(k=>{const v=S.get('dcs_'+k)||S.get('mvs_'+k);if(v)$(k).value=v});
 if(!$('key').value&&S.get('falkey'))$('key').value=S.get('falkey');
@@ -200,7 +199,10 @@ async function run(model,input,label,est){cfg();prog(true,label,est);
   try{const r=await fal.subscribe(model,{input,onQueueUpdate:u=>{if(u.status!=='IN_QUEUE')prog.set('run')}});prog.done();await new Promise(r=>setTimeout(r,700));return r.data}
   finally{prog(false)}}
 async function quick(model,input){cfg();return (await fal.subscribe(model,{input})).data}
-async function llm(prompt,system,images){const d=await quick('openrouter/router/vision',{model:LLM,prompt,system_prompt:system,image_urls:images||[],temperature:.4});
+const LLMS=['anthropic/claude-haiku-5.5','google/gemini-omni-1.2-flash','google/gemini-4-hydrogen'];
+async function llm(prompt,system,images){let d,last;const list=[S.get('dcs_llm'),...LLMS].filter(Boolean);
+  for(const m of list){try{d=await quick('openrouter/router/vision',{model:m,prompt,system_prompt:system,image_urls:images||[],temperature:.4});S.set('dcs_llm',m);break}catch(e){last=e;if(S.get('dcs_llm')===m)S.set('dcs_llm','')}}
+  if(!d)throw last;
   const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
 
 /* settings */
