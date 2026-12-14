@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dream Chase AI Studio</title>
 <meta name="theme-color" content="#060807">
+<meta name="description" content="Make hyper-real ads, avatars and photos from your phone. You on camera without filming, your voice without recording. Start free with 25 credits.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dream Chase AI Studio">
+<meta property="og:title" content="You're invited: Dream Chase AI Studio — 25 free credits">
+<meta property="og:description" content="Hyper-real ads that book jobs, made from your phone in minutes. Your face, your voice, no film crew. Claim your 25 free credits.">
+<meta property="og:image" content="https://xkpialjsopitseizykjj.supabase.co/storage/v1/object/public/studio/showcase/street.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://xkpialjsopitseizykjj.supabase.co/storage/v1/object/public/studio/showcase/street.jpg">
+<link rel="apple-touch-icon" href="https://xkpialjsopitseizykjj.supabase.co/storage/v1/object/public/studio/showcase/street.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#060807;--s1:#0f1311;--s2:#171c19;--ln:#232a26;--ink:#f3f6f4;--dim:#8a958f;--acc:#34d888;--acc2:#0d3a24;--err:#ff6b5e}
@@ -124,6 +133,9 @@ body.pgopen{overflow:hidden;height:100dvh}
 .chipsP{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.chipsP button{min-height:38px;font-size:13px;border-radius:999px}
 
 .refc{border-radius:18px;padding:14px;margin-bottom:12px;background:linear-gradient(140deg,#2a2208,#10241a);border:1px solid #e8bf6255}.refc b{display:block;color:#fff3c9;font-size:16px}.refc small{display:block;color:#cfd8d3;margin:4px 0 0;font-size:13px}.refc input{font-size:14px}
+.invite{border-radius:22px;padding:18px;margin-bottom:22px;background:linear-gradient(150deg,#2a2208,#0f3d2a 55%,#0b2b44);border:1px solid #e8bf6266;box-shadow:0 20px 60px #000a,0 0 40px #e8bf6222;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.invite .ib1{font-size:12px;font-weight:800;letter-spacing:.2em;color:#e8bf62}.invite h3{font-family:Georgia,serif;font-size:26px;line-height:1.1;margin:8px 0}.invite h3 span{color:#fff3c9}
+.invite p{color:#dfe8e4;font-size:15px;margin:0 0 8px}.invite ul{margin:0 0 6px;padding-left:20px;color:#e2ece7;font-size:14px}.invite li{margin:4px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px)}
 button{font:700 16px Manrope,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--ln);border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;transition:transform .12s}
@@ -1102,11 +1114,12 @@ const _lf=loadFeed;loadFeed=async function(){await _lf();if(!$('feed').hidden)re
 
 /* ===== referrals ===== */
 (function(){const q=new URLSearchParams(location.search).get('ref');if(q){S.set('dcs_ref',q.slice(0,20));history.replaceState(null,'',location.pathname+location.hash);
-  const p=document.querySelector('#auth .box p');if(p){const n=document.createElement('p');n.style.cssText='color:#fff3c9;font-weight:800;margin:0 0 12px';n.textContent='🎁 A friend invited you — sign up and you both get 25 bonus credits.';p.after(n)}}})();
+  const box=document.querySelector('#auth .box');if(box){const v=document.createElement('div');v.className='invite';v.innerHTML='<div class="ib1">🎁 YOU\'RE INVITED</div><h3>Your friend unlocked <span>25 free credits</span> for you.</h3><p>Picture this: your phone buzzing with new customers while you\'re out working — because an ad you made in 5 minutes ran all morning. No film crew. No editor. You on camera without filming, in your own voice.</p><ul><li>Make your first ultra-real photo or video today</li><li>Tap anything to fix it — no do-overs</li><li>Keep your 25 bonus credits + 25 welcome credits</li></ul>';
+  const c=document.createElement('button');c.className='p';c.textContent='Claim my free credits';c.style.cssText='width:100%;min-height:52px;margin-top:6px';c.onclick=()=>{document.getElementById('au_e').focus();document.getElementById('au_e').scrollIntoView({behavior:'smooth',block:'center'})};v.appendChild(c);box.prepend(v)}}})();
 async function pubCall(action,body={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Please log in.');const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({action,...body})});return r.json()}
 let refUrl='';
 async function loadRef(){try{const d=await pubCall('ref_code');if(!d.code)return;refUrl=location.origin+location.pathname+'?ref='+d.code;$('reflink').value=refUrl;$('refn').textContent=d.count?('You\'ve invited '+d.count+' friend'+(d.count>1?'s':'')+' · +'+(d.count*25)+' credits earned. Keep going!'):'Share your link. When a friend joins, you each get 25 free credits.'}catch(e){}}
-$('refsh').onclick=async()=>{if(!refUrl)return;const t='Make hyper-real ads, avatars and photos with Dream Chase AI Studio. Use my link and we both get 25 free credits:';
+$('refsh').onclick=async()=>{if(!refUrl)return;const t='I\'ve been using Dream Chase AI Studio — it makes hyper-real ads, videos and photos from your phone in minutes. Your face and voice on camera without filming, ads that actually book jobs. Use my link and you get 25 free credits to try it:';
   try{if(navigator.share){await navigator.share({title:'Dream Chase AI Studio',text:t,url:refUrl});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(t+' '+refUrl);$('refsh').textContent='Copied ✓';setTimeout(()=>$('refsh').textContent='Share',2000)}catch(e){$('reflink').select()}};
 $('reflink').onclick=()=>$('reflink').select();
