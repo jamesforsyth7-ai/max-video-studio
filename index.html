@@ -123,6 +123,7 @@ body.pgopen{overflow:hidden;height:100dvh}
 .wdesc{font-size:13px;color:var(--dim);margin:10px 0 0}
 .chipsP{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.chipsP button{min-height:38px;font-size:13px;border-radius:999px}
 
+.refc{border-radius:18px;padding:14px;margin-bottom:12px;background:linear-gradient(140deg,#2a2208,#10241a);border:1px solid #e8bf6255}.refc b{display:block;color:#fff3c9;font-size:16px}.refc small{display:block;color:#cfd8d3;margin:4px 0 0;font-size:13px}.refc input{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px)}
 button{font:700 16px Manrope,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--ln);border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;transition:transform .12s}
@@ -282,6 +283,7 @@ body.rendering #pbar{width:280px}
 <div id="sheet"><div>
 <div class="sv" data-s="account"><p class="q">Account</p><p id="a_email" style="color:var(--dim);margin:-4px 0 12px"></p>
 <div class="bal"><div><small>Credits</small><b id="a_cred">–</b></div><div><small>Plan</small><b id="a_plan">Free</b></div></div>
+<div class="refc" id="refc"><b>🎁 Invite friends — you both get 25 credits</b><small id="refn">Share your link. When a friend joins, you each get 25 free credits.</small><div class="row"><input id="reflink" readonly value="Loading…"><button class="p" id="refsh" style="flex:0 0 auto">Share</button></div></div>
 <div class="menu"><button data-go="plans">✦ Plans & credits</button><button data-go="avatar">👤 My avatar (HeyGen)</button><button data-go="voice">🎙 My voice</button><button id="a_bill">Manage billing</button><button id="a_out">Log out</button></div></div>
 <div class="sv" data-s="plans"><p class="q">Pick your plan</p><div id="plans"></div><p style="font-size:13px;color:var(--dim)">Cancel anytime. Credits refill every month. Failed renders are refunded automatically.</p></div>
 <div class="sv" data-s="avatar"><p class="q">Link HeyGen</p>
@@ -423,7 +425,7 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <h2>Connections</h2><p class="sub">Link the apps that make your content better. Live ones work now.</p>
 <div id="conns"></div>
 <h2 style="margin-top:28px">FAQ</h2><div id="faq"></div>
-<div class="row" style="margin-top:18px"><button id="m_acct">Account & billing</button></div></div></div>
+<div class="row" style="margin-top:18px"><button class="p" id="m_ref">🎁 Invite friends · +25 credits each</button></div><div class="row"><button id="m_acct">Account & billing</button></div></div></div>
 
 <div id="lpi"><div><h3 id="lpi_t"></h3><p id="lpi_d" style="color:#cfd8d3"></p><ul id="lpi_l"></ul><div class="row"><button class="p" id="lpi_go">Start free — 25 credits (3 photos)</button><button id="lpi_x" style="flex:0 0 auto">Close</button></div></div></div>
 <div id="auth"><div class="box">
@@ -807,7 +809,7 @@ const _load=load;load=function(u){_load(u);const it=lib.find(r=>r.url===u);eb.hi
 
 /* ===== ACCOUNT, AUTH, PLANS, LINKS, AUTOSAVE ===== */
 function showAuth(){$('auth').classList.add('on')}
-function openSheet(v){document.querySelectorAll('.sv').forEach(d=>d.classList.toggle('on',d.dataset.s===v));$('sheet').classList.add('on');if(v==='avatar')loadAvatars();refreshMe()}
+var openSheet=function(v){document.querySelectorAll('.sv').forEach(d=>d.classList.toggle('on',d.dataset.s===v));$('sheet').classList.add('on');if(v==='avatar')loadAvatars();refreshMe()}
 document.querySelectorAll('.menu [data-go]').forEach(b=>b.onclick=()=>openSheet(b.dataset.go));
 $('cred').onclick=()=>openSheet('plans');
 async function refreshMe(){try{ME=await fn('me');{const m=$('mtstat');if(m){m.innerHTML='';const a=document.createElement('span');a.textContent=(ME.heygen&&ME.avatar_id?'✓ Your avatar linked':'○ Avatar not linked')+' · '+(ME.voice_id?'✓ Your voice ready':'○ Voice not set up');m.appendChild(a);if(!(ME.heygen&&ME.avatar_id)||!ME.voice_id){const l=document.createElement('button');l.textContent='Set up';l.style.cssText='min-height:30px;font-size:12px;margin-left:8px;padding:0 10px';l.onclick=()=>openSheet(!(ME.heygen&&ME.avatar_id)?'avatar':'voice');m.appendChild(l)}}}$('cred').hidden=false;$('cred').textContent=ME.credits+' credits';$('a_cred').textContent=ME.credits;$('a_plan').textContent=ME.plan[0].toUpperCase()+ME.plan.slice(1);$('a_email').textContent=ME.email||'';
@@ -868,7 +870,7 @@ if(location.hash==='#plans'){setTimeout(()=>openSheet('plans'),800);history.repl
 const pg=p=>{document.body.classList.toggle('pgopen',p!=='create');document.querySelectorAll('.pg').forEach(d=>d.classList.toggle('on',d.id==='pg-'+p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   if(p==='community')loadFeed();if(p==='discover')startPreviews();else stopPreviews();if(p==='create')window.scrollTo({top:0})};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>pg(b.dataset.p));
-$('m_acct').onclick=()=>openSheet('account');
+$('m_acct').onclick=()=>openSheet('account');$('m_ref').onclick=()=>openSheet('account');
 const USE={local:{l:'Local business',hero:'Ads that book jobs.',pl:'more booked jobs from local homeowners'},creator:{l:'Creator',hero:'Post daily without filming daily.',pl:'growing my audience with daily content'},online:{l:'Online brand / app',hero:'Launch videos that sell while you sleep.',pl:'selling my product online'},agency:{l:'Agency',hero:'Deliver client ads in hours, not weeks.',pl:'making ads for my clients'},realestate:{l:'Real estate',hero:'Listings that look like a movie.',pl:'selling listings faster'}};
 let useCase=S.get('dcs_use')||'local';
 /* styles with animated canvas previews */
@@ -1096,6 +1098,20 @@ const _lf=loadFeed;loadFeed=async function(){await _lf();if(!$('feed').hidden)re
   feat.forEach(([k,v])=>{const st=STY.find(x=>x.k===k)||{n:k};const c=document.createElement('div');c.className='ts';const m=document.createElement('video');m.src=v.video;m.poster=v.image||'';m.muted=true;m.loop=true;m.playsInline=true;m.autoplay=true;
     const sh=document.createElement('div');sh.className='shade';const meta=document.createElement('div');meta.className='meta';const nb=document.createElement('b');nb.textContent='@dreamchase · sample';const cp=document.createElement('p');cp.textContent=st.n+' — made in Dream Chase AI Studio. Share yours from any render.';meta.append(nb,cp);
     const mk=document.createElement('button');mk.className='mk1 p';mk.textContent='✦ Make one like this';mk.onclick=()=>useStyle(st);c.append(m,sh,meta,mk);f.appendChild(c);feedObs&&feedObs.observe(c)})};
+
+
+/* ===== referrals ===== */
+(function(){const q=new URLSearchParams(location.search).get('ref');if(q){S.set('dcs_ref',q.slice(0,20));history.replaceState(null,'',location.pathname+location.hash);
+  const p=document.querySelector('#auth .box p');if(p){const n=document.createElement('p');n.style.cssText='color:#fff3c9;font-weight:800;margin:0 0 12px';n.textContent='🎁 A friend invited you — sign up and you both get 25 bonus credits.';p.after(n)}}})();
+async function pubCall(action,body={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Please log in.');const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({action,...body})});return r.json()}
+let refUrl='';
+async function loadRef(){try{const d=await pubCall('ref_code');if(!d.code)return;refUrl=location.origin+location.pathname+'?ref='+d.code;$('reflink').value=refUrl;$('refn').textContent=d.count?('You\'ve invited '+d.count+' friend'+(d.count>1?'s':'')+' · +'+(d.count*25)+' credits earned. Keep going!'):'Share your link. When a friend joins, you each get 25 free credits.'}catch(e){}}
+$('refsh').onclick=async()=>{if(!refUrl)return;const t='Make hyper-real ads, avatars and photos with Dream Chase AI Studio. Use my link and we both get 25 free credits:';
+  try{if(navigator.share){await navigator.share({title:'Dream Chase AI Studio',text:t,url:refUrl});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t+' '+refUrl);$('refsh').textContent='Copied ✓';setTimeout(()=>$('refsh').textContent='Share',2000)}catch(e){$('reflink').select()}};
+$('reflink').onclick=()=>$('reflink').select();
+sb.auth.onAuthStateChange((ev,session)=>{if(!session)return;const c=S.get('dcs_ref');if(c){S.set('dcs_ref','');setTimeout(async()=>{try{const r=await pubCall('ref_claim',{code:c});if(r.ok){say('🎁 Referral bonus: +25 credits!');refreshMe()}}catch(e){}},1200)}});
+const _os=openSheet;openSheet=function(v){_os(v);if(v==='account')loadRef()};
 
 drawLib();view('create');
 
