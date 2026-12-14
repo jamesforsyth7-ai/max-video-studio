@@ -261,7 +261,7 @@ async function avatarRender(text){
     if(vsrc==='eleven'){const ek=$('ek').value.trim(),ev=$('ev').value.trim();if(!ek||!ev)throw new Error('Add your ElevenLabs key and voice ID in Settings.');
       const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ev)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':ek,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.9,style:.25,use_speaker_boost:true}})});
       if(!r.ok)throw new Error('ElevenLabs: '+(await r.text()).slice(0,200));cfg();const au=await fal.storage.upload(new File([await r.blob()],'voice.mp3',{type:'audio/mpeg'}));voice={audio_url:au}}
-        const g=await fetch('https://api.heygen.com/v3/videos',{method:'POST',headers:{'x-api-key':hk,'content-type':'application/json'},body:JSON.stringify({type:'avatar',avatar_id:look,...voice,aspect_ratio:fmt,resolution:'1080p',title:'Dream Chase Studio'})});
+        const g=await fetch('https://api.heygen.com/v3/videos',{method:'POST',headers:{'x-api-key':hk,'content-type':'application/json'},body:JSON.stringify({type:'avatar',avatar_id:look,...voice,aspect_ratio:fmt,resolution:'1080p',engine:{type:'avatar_v'},title:'Dream Chase Studio'})});
     const gj=await g.json();if(!g.ok||gj.error)throw new Error('HeyGen: '+JSON.stringify(gj.error||gj).slice(0,200));
     const id=gj.data.video_id;let url=null;
     for(let i=0;i<180&&!url;i++){await new Promise(r=>setTimeout(r,5000));
