@@ -87,7 +87,7 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 <div id="avf" hidden>
 <div class="chips" id="look"><button data-l="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-l="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div>
 <div class="chips" id="fmt" style="margin-top:8px"><button data-f="9:16" class="on">Vertical 9:16</button><button data-f="16:9">Wide 16:9</button></div>
-<div class="chips" id="vsrc" style="margin-top:8px"><button data-s="heygen" class="on">My HeyGen voice</button><button data-s="eleven">My ElevenLabs voice</button></div>
+<p style="margin:8px 0 0;font-size:13px;color:var(--dim)">Face: your HeyGen twin · Voice: your ElevenLabs clone</p>
 </div>
 <textarea id="prompt" rows="3" placeholder="What do you want to see? e.g. my crew laying fresh mulch at a nice house in Douglasville"></textarea>
 <div class="chips" id="tier" style="margin-top:10px"><button data-t="fast" class="on">Fast</button><button data-t="pro">Premium</button></div>
@@ -160,8 +160,8 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 <label for="key">fal.ai key</label><input id="key" type="password" autocomplete="off" placeholder="Paste key">
 <small>Saved only on this device.</small>
 <label for="hk">HeyGen API key</label><input id="hk" type="password" autocomplete="off" placeholder="HeyGen → Settings → API">
-<label for="ek">ElevenLabs API key (optional)</label><input id="ek" type="password" autocomplete="off" placeholder="Only if using your ElevenLabs voice">
-<label for="ev">ElevenLabs voice ID (optional)</label><input id="ev" placeholder="Your cloned voice ID">
+<label for="ek">ElevenLabs API key</label><input id="ek" type="password" autocomplete="off" placeholder="Only if using your ElevenLabs voice">
+<label for="ev">ElevenLabs voice ID</label><input id="ev" placeholder="Your cloned voice ID">
 <label for="mf">Fast model</label><input id="mf" value="lightricks/ltx-2.5/text-to-video/fast">
 <label for="mp">Premium model</label><input id="mp" value="fal-ai/kling-video/v2.6/pro/text-to-video">
 <div class="row"><button class="p" id="save">Done</button></div>
@@ -241,10 +241,10 @@ $('finedit').onclick=()=>{if(flow.type!=='edit')view('create');else view('action
 
 /* create */
 chips($('tier'),'t',t=>tier=t);
-let mode='scene',look='4a745243d7dd420bb3ebd6338f1ada98',fmt='9:16',vsrc='heygen';
+let mode='scene',look='4a745243d7dd420bb3ebd6338f1ada98',fmt='9:16',vsrc='eleven';
 const HV={'4a745243d7dd420bb3ebd6338f1ada98':'b9d8ff5c5d78497e96c5bb3f541a6805','3decd3d5f5ea4ffe8d3666d4a1f0d997':'68daaa6c55764acfb21d11e3f827f9c3'};
 chips($('mode'),'m',m=>{mode=m;$('avf').hidden=m!=='avatar';$('tier').hidden=m==='avatar';$('upb').hidden=m==='avatar';$('prompt').placeholder=m==='avatar'?'What should you say? Type the script, or just the idea and the director will write it in your voice.':'What do you want to see? e.g. my crew laying fresh mulch at a nice house in Douglasville'});
-chips($('look'),'l',l=>look=l);chips($('fmt'),'f',f=>fmt=f);chips($('vsrc'),'s',v=>vsrc=v);
+chips($('look'),'l',l=>look=l);chips($('fmt'),'f',f=>fmt=f);
 const AVDIR=`You write spoken scripts for James Forsyth, a 20-year-old Georgia business owner (Lawn to the Max landscaping, Dream Chase OS app). His style: confident, direct, real, a little hype, "be different" energy, plain words, short punchy sentences, no corporate talk. If the user gave a full script, keep his exact words and only fix obvious typos. If they gave an idea, write a natural spoken script (30-60 seconds unless they say otherwise) with a strong first-line hook. Ask ONE short question with 2-4 tap options only if something essential is unclear (goal, audience, call to action); max 2 questions. Reply ONLY JSON: {"ready":bool,"question":"","options":[""],"final":"the exact words to speak, nothing else","summary":"the exact words to speak"}`;
 async function avatarRender(text){
   const hk=$('hk').value.trim();if(!hk){$('sheet').classList.add('on');throw new Error('Add your HeyGen API key in Settings.')}
