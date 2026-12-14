@@ -516,7 +516,7 @@ async function run(model,input,label,est){cfg();prog(true,label,est);
   try{const r=await fal.subscribe(model,{input,onQueueUpdate:u=>{if(u.status!=='IN_QUEUE')prog.set('run')}});prog.done();await new Promise(r=>setTimeout(r,700));return r.data}
   finally{prog(false)}}
 async function quick(model,input){cfg();return (await fal.subscribe(model,{input})).data}
-async function llm(prompt,system,images){const d=await fn('llm',{prompt,system,images:images||[]});const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
+async function llm(prompt,system,images,free){const d=free?await pubCall('llm_free',{prompt,system,images:images||[]}).then(j=>{if(j.error)throw new Error(j.error);return j}):await fn('llm',{prompt,system,images:images||[]});const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
 
 /* settings */
 $('setb').onclick=()=>openSheet('account');
@@ -546,7 +546,7 @@ const DIRECTOR=`You are the director inside Dream Chase AI Studio, a hyper-reali
 `+REAL;
 async function step(){try{say('');if((flow.type==='create'||flow.type==='photo')&&!flow.research){say('Researching the real details…');try{flow.research=await fn('research',{text:flow.req})}catch(e){flow.research={items:[],refs:[]}}refreshMe()}const ctx=flow.type==='avatar'?'GOAL='+goal+'. SCRIPT REQUEST: '+flow.req:(flow.type==='create'||flow.type==='photo')?(flow.type==='photo'?'NEW PHOTO request (one photoreal still image, real camera, natural light, real textures): ':'NEW VIDEO request: ')+flow.req:'EDIT request. Selected: '+sel.label+' ('+sel.kind+'). Action: '+flow.act+'. User says: '+(flow.req||'(nothing)');
   const qa=(flow.who?'PERSON IN SHOT: '+WHO_TXT[flow.who.kind]+' Do not ask who the person is.\n':'')+hist.map((h,i)=>'Q'+(i+1)+': '+h.q+' A: '+h.a).join('\n')+(flow.research?'\nRESEARCH: '+JSON.stringify({items:flow.research.items,environment:flow.research.environment_notes,avoid:flow.research.must_avoid}):'');
-  busyMini(true);const r=await llm(ctx+(qa?'\n'+qa:'')+'\nQuestions asked so far: '+hist.length,flow.type==='avatar'?AVDIR:DIRECTOR,flow.type==='edit'&&sel.frame?[sel.frame]:[]);busyMini(false);
+  busyMini(true);const r=await llm(ctx+(qa?'\n'+qa:'')+'\nQuestions asked so far: '+hist.length,flow.type==='avatar'?AVDIR:DIRECTOR,flow.type==='edit'&&sel.frame?[sel.frame]:[],flow.type==='edit');busyMini(false);
   if(!r.ready&&hist.length<3&&r.question){$('askq').textContent=r.question;$('askin').value='';const o=$('askopts');o.innerHTML='';(r.options||[]).slice(0,4).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(t);o.appendChild(b)});$('askpill').textContent='Question '+(hist.length+1);flow.q=r.question;view('ask');if(flow.type==='edit')drawOv()}
   else{flow.final=r.final||flow.req;flow.motion=r.motion||'';$('fintext').textContent=flow.type==='avatar'?flow.final:(r.summary||flow.final);showResearch();$('finq').textContent=flow.type==='avatar'?"Here's what you'll say:":"Here's exactly what I'll make:";view('final');if(flow.type==='edit')drawOv()}}
   catch(e){busyMini(false);say(errText(e),1)}}
@@ -605,14 +605,22 @@ tap.addEventListener('click',async e=>{
   tap.hidden=true;maskOn=null;edge=null;maskCv=null;maskBox=null;unzoom();sel={x:Math.round(x),y:Math.round(y)};ping(e.clientX-k.r.left,e.clientY-k.r.top);say('Finding what you tapped…');
   try{cfg();const [fu,mu]=await Promise.all([frameBlob().then(b=>fal.storage.upload(new File([b],'f.jpg',{type:'image/jpeg'}))),frameBlob(sel).then(b=>fal.storage.upload(new File([b],'m.jpg',{type:'image/jpeg'})))]);
     sel.frame=fu;
-    const [seg,id]=await Promise.all([
-      quick('fal-ai/sam-3/image',{image_url:fu,point_prompts:[{x:sel.x,y:sel.y,label:1}],apply_mask:false,output_format:'png'}).catch(()=>null),
-      llm('What exactly is inside the red circle? Be specific (color, type).','Identify the object, person or place inside the red circle in this video frame. Reply ONLY JSON: {"label":"short specific name e.g. orange traffic cone","kind":"person|place|thing","behind":"what is visible behind/around it, for filling the space if removed"}',[mu])]);
-    sel.label=id.label;sel.kind=id.kind||'thing';sel.behind=id.behind||'';
-    sel.mask=seg&&seg.masks&&seg.masks[0]?seg.masks[0].url:null;
-    if(sel.mask)await loadMask(sel.mask);
-    drawOv();$('kindpill').textContent=sel.kind[0].toUpperCase()+sel.kind.slice(1);$('what').textContent='Is this the '+sel.label+'?';say('');view('confirm');zoomTo();drawOv()}
+    const id=await llm('What exactly is inside the red circle? Be specific (color, type).','Identify the object, person or body part inside the red circle in this frame. Reply ONLY JSON: {"label":"short specific name e.g. man\'s face","kind":"person|place|thing","behind":"what is visible behind/around it, for filling the space if removed","alts":["up to 3 other things the user may have meant at that exact spot, broader or narrower, e.g. the man\'s whole head, the whole man, his cap"]}',[mu],true);
+    sel.label=id.label;sel.kind=id.kind||'thing';sel.behind=id.behind||'';sel.alts=(id.alts||[]).filter(a=>a&&a!==id.label).slice(0,3);
+    await segment(sel.label);
+    drawOv();$('kindpill').textContent=sel.kind[0].toUpperCase()+sel.kind.slice(1);$('what').textContent='Is this the '+sel.label+'?';say('');view('confirm');zoomTo();drawOv();drawAlts()}
   catch(err){clearOv();view('select');say(errText(err),1)}});
+async function segment(label){maskOn=null;edge=null;maskCv=null;maskBox=null;sel.mask=null;
+  const seg=await quick('fal-ai/sam-3/image',{image_url:sel.frame,prompt:label,point_prompts:[{x:sel.x,y:sel.y,label:1}],apply_mask:false,return_multiple_masks:true,max_masks:4,include_scores:true,output_format:'png'}).catch(()=>null);
+  const ms=(seg&&seg.masks)||[];for(const m of ms){await loadMask(m.url);if(maskOn&&maskHas(sel.x,sel.y)){sel.mask=m.url;return}}
+  if(ms[0]){await loadMask(ms[0].url);sel.mask=ms[0].url}}
+function maskHas(x,y){const k=rect();const mx=Math.round(x/k.vw*maskOn.W),my=Math.round(y/k.vh*maskOn.H);for(let dy=-6;dy<=6;dy+=3)for(let dx=-6;dx<=6;dx+=3){const xx=mx+dx,yy=my+dy;if(xx>=0&&yy>=0&&xx<maskOn.W&&yy<maskOn.H&&maskOn.on[yy*maskOn.W+xx])return true}return false}
+function drawAlts(){let box=$('altbox');if(!box){box=document.createElement('div');box.id='altbox';box.style.marginTop='10px';$('what').after(box)}box.innerHTML='';
+  const h=document.createElement('p');h.style.cssText='margin:0 0 6px;font-size:13px;color:var(--dim)';h.textContent='Not quite? Pick what you meant:';box.appendChild(h);
+  const c=document.createElement('div');c.className='chips';(sel.alts||[]).forEach(a=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>reselect(a);c.appendChild(b)});
+  const t=document.createElement('input');t.placeholder='Or type it: e.g. his whole face';t.style.marginTop='8px';t.onkeydown=e=>{if(e.key==='Enter'&&t.value.trim())reselect(t.value.trim())};box.append(c,t)}
+async function reselect(label){say('Re-selecting the '+label+'…');try{const prev=sel.label;sel.alts=[prev,...(sel.alts||[])].filter(a=>a&&a!==label).slice(0,3);sel.label=label;unzoom();await segment(label);
+  $('what').textContent='Is this the '+label+'?';say('');zoomTo();drawOv();drawAlts()}catch(e){say(errText(e),1)}}
 function ping(px,py){tag.style.left=px+'px';tag.style.top=py+'px';tag.textContent='Scanning…';tag.style.display='block';sel.px=px;sel.py=py}
 
 /* outline */
