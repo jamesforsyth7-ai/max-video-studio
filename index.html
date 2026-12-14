@@ -913,6 +913,80 @@ $('feed').addEventListener('click',e=>{const c=e.target.closest('.post');if(!c||
   $('lpi_go').textContent='Make one like this';const prev=m.cloneNode();prev.style.cssText='width:100%;max-height:50vh;object-fit:contain;border-radius:14px;margin-bottom:10px';if(prev.tagName==='VIDEO'){prev.controls=true;prev.muted=false;prev.autoplay=true}$('lpi_l').appendChild(prev)});
 const _lpOpen=lpOpen;
 
+/* ===== LOGGED-OUT LANDING: cinematic phone demo, art gallery, proof, sales agent, faq ===== */
+(function(){
+const A=$('auth'),box=A.querySelector('.box');
+const css=document.createElement('style');css.textContent=`
+.hero{position:relative;max-width:720px;margin:6px auto 22px;display:grid;place-items:center;padding-top:6px}
+.lbx{position:absolute;left:-20px;right:-20px;height:22px;background:#000;z-index:3}.lbx.t{top:-8px}.lbx.b{bottom:-8px}
+.phone{position:relative;width:min(205px,54vw);aspect-ratio:9/19;border-radius:38px;padding:10px;background:linear-gradient(145deg,#2a2f33,#0c0e10);box-shadow:0 40px 90px #000,0 0 0 1px #ffffff22,0 0 80px #34d88833;animation:tilt 7s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes tilt{0%,100%{transform:perspective(900px) rotateY(-12deg) rotateX(4deg) translateY(0)}50%{transform:perspective(900px) rotateY(10deg) rotateX(-2deg) translateY(-10px)}}
+.scr{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#07090a}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:34%;height:18px;border-radius:12px;background:#000;z-index:5}
+.sc{position:absolute;inset:0;padding:34px 12px 12px;opacity:0;transition:opacity .5s,transform .6s;transform:scale(1.04);display:flex;flex-direction:column;gap:8px;font-size:11px}
+.sc.on{opacity:1;transform:none}
+.sc .lab{font-weight:800;color:#e8bf62;font-size:10px;letter-spacing:.2em}
+.mk2{background:#121816;border:1px solid #23302b;border-radius:12px;padding:9px;color:#dfe8e4}
+.typ::after{content:'|';animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.gbtn{border-radius:10px;padding:9px;text-align:center;font-weight:800;color:#03140b;background:linear-gradient(110deg,#34d888,#22c7e8)}
+.score{font-size:30px;font-weight:800;font-family:Georgia,serif;color:#fff3c9}
+.shot{display:flex;gap:6px;align-items:center}.shot i{width:28px;height:40px;border-radius:6px;background:linear-gradient(160deg,#1f6b4a,#0b2b44);flex:none}
+.yard{position:relative;flex:1;border-radius:12px;overflow:hidden;background:linear-gradient(#7fb7e8 0 45%,#3c8f4a 45%)}
+.yard .house{position:absolute;left:14%;top:18%;width:58%;height:34%;background:#e9e2d4;clip-path:polygon(0 35%,50% 0,100% 35%,100% 100%,0 100%)}
+.yard .cone{position:absolute;left:66%;top:62%;width:16%;height:18%;background:#ff7a1a;clip-path:polygon(50% 0,100% 100%,0 100%);transition:opacity .6s}
+.yard .ol{position:absolute;left:63%;top:59%;width:22%;height:24%;border:2px solid #34ff96;border-radius:8px;box-shadow:0 0 14px #34ff96;opacity:0;transition:opacity .3s}
+.yard .tagp{position:absolute;left:44%;top:47%;background:#34d888;color:#03140b;font-weight:800;font-size:9px;border-radius:99px;padding:3px 7px;opacity:0;transition:opacity .3s}
+.yard .tap{position:absolute;left:72%;top:70%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff8;opacity:0}
+.yard .tap.go{animation:rip .8s ease-out}@keyframes rip{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
+.pc{font-size:46px;font-weight:800;text-align:center;margin-top:30%;background:linear-gradient(100deg,#fff,#fff3c9,#e8bf62);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar2{height:5px;border-radius:9px;background:#ffffff1a;overflow:hidden}.bar2 b{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d888,#7de8ff,#e8bf62)}
+.ad{flex:1;border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(170deg,#2c6b3f,#0b2b44)}
+.ad .cw{position:absolute;left:0;right:0;bottom:22%;text-align:center;font-weight:800;font-size:17px;color:#fff;text-shadow:0 2px 8px #000}.ad .cw em{color:#34d888;font-family:Georgia,serif}
+.bigw{position:absolute;z-index:4;left:0;right:0;top:44%;text-align:center;font-family:Georgia,serif;font-weight:700;font-size:clamp(40px,12vw,68px);letter-spacing:-.02em;color:#fff;text-shadow:0 10px 40px #000;pointer-events:none;opacity:0;transform:scale(1.15);transition:opacity .45s,transform .9s}
+.bigw.on{opacity:1;transform:none}
+.sweep{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(100deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:250% 100%;animation:shine 4s linear infinite}
+.lsec{max-width:720px;margin:48px auto 0}.lsec h2{font-family:Georgia,serif;font-size:30px;letter-spacing:-.02em;margin:0 0 6px}.lsec .sub{color:#a9b6b0;margin:0 0 14px}
+.lstyles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:560px){.lstyles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.proof{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.proof>*{flex:none;width:42%;max-width:200px;scroll-snap-align:start;aspect-ratio:9/16;border-radius:16px;object-fit:cover;background:#000;border:1px solid #ffffff18}
+.lchat{background:#0c1210;border:1px solid #ffffff18;border-radius:20px;padding:12px}
+`;document.head.appendChild(css);
+/* hero */
+const hero=document.createElement('div');hero.className='hero';hero.innerHTML=`<div class="lbx t"></div><div class="phone"><div class="scr"><div class="notch"></div>
+<div class="sc" data-i="0"><div class="lab">DREAM CHASE AI</div><div class="mk2 typ" id="ty"></div><div class="gbtn">Build my ad</div></div>
+<div class="sc" data-i="1"><div class="lab">SCRIPT REVIEW</div><div class="mk2"><span class="score" id="scn">6</span><span style="color:#9fb0a8"> /10 → improved</span></div><div class="mk2 shot"><i></i>Hook · you on camera</div><div class="mk2 shot"><i></i>B-roll · overgrown yard</div><div class="mk2 shot"><i></i>B-roll · crew at work</div></div>
+<div class="sc" data-i="2"><div class="lab">TAP TO FIX</div><div class="yard"><div class="house"></div><div class="cone" id="cone"></div><div class="ol" id="ol"></div><div class="tagp" id="tg">orange traffic cone</div><div class="tap" id="tp"></div></div><div class="gbtn">Remove</div></div>
+<div class="sc" data-i="3"><div class="lab">RENDERING</div><div class="pc" id="pcn">0%</div><div class="bar2"><b id="pb"></b></div><div style="text-align:center;color:#9fb0a8">Voice · twin · B-roll · edit</div></div>
+<div class="sc" data-i="4"><div class="lab">READY TO POST</div><div class="ad"><div class="cw" id="cw"></div></div><div class="gbtn">Share ✓</div></div>
+<div class="sweep"></div></div></div><div class="bigw" id="bw"></div><div class="lbx b"></div>`;
+box.querySelector('h1').nextElementSibling.after(hero);
+const W8=['Type it.','Plan it.','Tap it.','Render it.','Post it.'];let si=0,tm=[];
+const clr=()=>{tm.forEach(clearTimeout);tm=[]},at=(ms,f)=>tm.push(setTimeout(f,ms));
+function play(){clr();hero.querySelectorAll('.sc').forEach(s=>s.classList.toggle('on',+s.dataset.i===si));const bw=$('bw');bw.textContent=W8[si];bw.classList.add('on');at(1300,()=>bw.classList.remove('on'));
+  if(si===0){const t='More lawn leads in Douglasville this spring';$('ty').textContent='';for(let i=0;i<=t.length;i++)at(300+i*45,()=>$('ty').textContent=t.slice(0,i))}
+  if(si===1){[6,7,8,9].forEach((n,i)=>at(400+i*450,()=>$('scn').textContent=n))}
+  if(si===2){$('cone').style.opacity=1;$('ol').style.opacity=0;$('tg').style.opacity=0;at(700,()=>{$('tp').classList.remove('go');void $('tp').offsetWidth;$('tp').classList.add('go')});at(1100,()=>{$('ol').style.opacity=1;$('tg').style.opacity=1});at(2400,()=>{$('ol').style.opacity=0;$('tg').style.opacity=0;$('cone').style.opacity=0})}
+  if(si===3){for(let i=0;i<=20;i++)at(i*130,()=>{$('pcn').textContent=(i*5)+'%';$('pb').style.width=(i*5)+'%'})}
+  if(si===4){const w=['Douglasville,','tired','of','your','<em>yard?</em>'];$('cw').innerHTML='';w.forEach((x,i)=>at(300+i*380,()=>$('cw').innerHTML=w.slice(0,i+1).join(' ')))}
+  at(si===0?3200:3000,()=>{si=(si+1)%5;play()})}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();else{si=4;play();clr()}
+/* sections after the form */
+const after=A.querySelector('.dream')||A.querySelector('.feat');
+const mk=(h,sub)=>{const d=document.createElement('div');d.className='lsec';const t=document.createElement('h2');t.textContent=h;const p=document.createElement('p');p.className='sub';p.textContent=sub;d.append(t,p);return d};
+const art=mk('Every look, one studio','Live previews of the styles you can make. Tap one to start free.');const g=document.createElement('div');g.className='lstyles';art.appendChild(g);
+STY.forEach(s=>{const b=document.createElement('button');b.className='sty';b.innerHTML='<canvas></canvas><span></span>';const sp=b.querySelector('span');sp.textContent=s.n;b.onclick=()=>lpOpen(s.n,s.d+' — start free and make your own in minutes.',[],null);g.appendChild(b)});
+after.before(art);
+const lrafs=[];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!g._on){g._on=1;g.querySelectorAll('canvas').forEach((c,i)=>anim(c,STY[i]))}})});io.observe(g);
+const proof=mk('Made in Dream Chase','Real renders shared by the community.');const pr=document.createElement('div');pr.className='proof';proof.appendChild(pr);proof.hidden=true;art.after(proof);
+sb.from('studio_posts').select('url,kind,title').order('created_at',{ascending:false}).limit(12).then(({data})=>{if(!data||!data.length)return;proof.hidden=false;data.forEach(p=>{let m;if(p.kind==='photo'){m=document.createElement('img');m.alt=p.title||''}else{m=document.createElement('video');m.muted=true;m.loop=true;m.autoplay=true;m.playsInline=true}m.src=p.url;pr.appendChild(m)})});
+const chat=mk('Ask Dream anything','Our AI guide will show you exactly how the studio gets you there.');const cb=document.createElement('div');cb.className='lchat';cb.innerHTML='<div class="chat" id="lch"></div><textarea id="lq" rows="2" placeholder="e.g. Can this make ads for my pressure washing business?"></textarea><div class="row"><button class="p" id="lsend">Ask Dream</button></div>';chat.appendChild(cb);proof.after(chat);
+const lh=[];const lb=(t,w)=>{const m=document.createElement('div');m.className='msg '+w;m.textContent=t;$('lch').appendChild(m)};
+lb("Hey! I'm Dream. Tell me what you sell and who you want to reach — I'll show you how to turn it into ads that work.",'ai');
+$('lsend').onclick=async()=>{const q=$('lq').value.trim();if(!q)return;$('lq').value='';lb(q,'me');lh.push('VISITOR: '+q);const w=document.createElement('div');w.className='msg ai';w.textContent='…';$('lch').appendChild(w);
+  try{const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({history:lh})});const j=await r.json();w.textContent=j.reply;lh.push('DREAM: '+j.reply);
+    if(lh.length>=4&&!cb.querySelector('.cta')){const c=document.createElement('button');c.className='p cta';c.textContent='Start free — 25 credits';c.style.cssText='width:100%;margin-top:10px';c.onclick=signupFocus;cb.appendChild(c)}}catch(e){w.textContent='Try again in a moment.'}};
+const fq=mk('Questions','Straight answers.');FAQ.forEach(([q,a])=>{const d=document.createElement('details');const s=document.createElement('summary');s.textContent=q;const p=document.createElement('p');p.textContent=a;d.append(s,p);fq.appendChild(d)});A.querySelector('.ft').before(fq);
+})();
+
 drawLib();if(lib[0])load(lib[0].url);else view('create');
 
 }
