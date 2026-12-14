@@ -649,12 +649,12 @@ function clearOv(){unzoom();const g=ov.getContext('2d');g.clearRect(0,0,ov.width
 window.addEventListener('resize',()=>{if(sel&&sel.label&&!$('tap').hidden===false)drawOv()});
 
 /* action */
-$('yes').onclick=()=>{$('an').textContent=sel.label;$('faceopts').hidden=!(sel.kind==='person'||/face|head|man|woman|person|guy|girl|boy/i.test(sel.label));act=null;$('act').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('instr').hidden=true;$('instr').value='';flow={type:'edit'};view('action');drawOv()};
+$('yes').onclick=()=>{$('an').textContent=sel.label;$('faceopts').hidden=false;act=null;$('act').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('instr').hidden=true;$('instr').value='';flow={type:'edit'};view('action');drawOv()};
 $('back').onclick=()=>{view('confirm');drawOv()};
 chips($('act'),'a',a=>{act=a;const t=$('instr');t.hidden=a==='remove';t.placeholder={change:'How should it change? e.g. make it a green Lawn to the Max polo',replace:'Replace it with… e.g. a red wheelbarrow full of mulch',enhance:'What to improve? e.g. sharper, more realistic, richer color'}[a]||''});
 $('go').onclick=()=>{if(!act)return say('Pick Remove, Change, Replace or Enhance.',1);const ins=$('instr').value.trim();
   if(act==='remove'){flow={type:'edit',act,req:'remove it'};$('fintext').textContent='Remove the '+sel.label+' from the whole video and fill the space with '+(sel.behind||'the natural background')+'. Nothing else changes.';flow.final='';view('final');drawOv();return}
-  if(act!=='enhance'&&!ins)return say('Describe what you want.',1);flow={type:'edit',act,req:ins||'make it look more real and detailed'};hist=[];step()};
+  if(/\b(my|me)\b.*\bface\b|\bface\b.*\b(mine|me)\b/i.test(ins)){$('fs_me').click();return}if(act!=='enhance'&&!ins)return say('Describe what you want, or tap Put my face below.',1);flow={type:'edit',act,req:ins||'make it look more real and detailed'};hist=[];step()};
 
 async function maskFile(){if(!maskOn)throw new Error("Couldn't isolate that — tap it again near the middle.");const {on,W,H}=maskOn,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),id=g.createImageData(W,H),R=Math.max(3,Math.round(Math.max(W,H)/220));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0;if(on[y*W+x])v=1;else{for(let dy=-R;dy<=R&&!v;dy+=R)for(let dx=-R;dx<=R&&!v;dx+=R){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<H&&xx>=0&&xx<W&&on[yy*W+xx])v=1}}const j=(y*W+x)*4,c8=v?255:0;id.data[j]=id.data[j+1]=id.data[j+2]=c8;id.data[j+3]=255}
