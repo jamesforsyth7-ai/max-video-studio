@@ -83,6 +83,12 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 <p id="msg"></p>
 
 <div data-v="create">
+<div class="chips" id="mode" style="margin-bottom:10px"><button data-m="scene" class="on">Scene</button><button data-m="avatar">Me talking</button></div>
+<div id="avf" hidden>
+<div class="chips" id="look"><button data-l="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-l="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div>
+<div class="chips" id="fmt" style="margin-top:8px"><button data-f="9:16" class="on">Vertical 9:16</button><button data-f="16:9">Wide 16:9</button></div>
+<div class="chips" id="vsrc" style="margin-top:8px"><button data-s="heygen" class="on">My HeyGen voice</button><button data-s="eleven">My ElevenLabs voice</button></div>
+</div>
 <textarea id="prompt" rows="3" placeholder="What do you want to see? e.g. my crew laying fresh mulch at a nice house in Douglasville"></textarea>
 <div class="chips" id="tier" style="margin-top:10px"><button data-t="fast" class="on">Fast</button><button data-t="pro">Premium</button></div>
 <div class="row"><button class="p" id="gen">Continue</button><button id="upb" style="flex:0 0 auto">Upload</button></div>
@@ -153,6 +159,9 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 <p class="q">Settings</p>
 <label for="key">fal.ai key</label><input id="key" type="password" autocomplete="off" placeholder="Paste key">
 <small>Saved only on this device.</small>
+<label for="hk">HeyGen API key</label><input id="hk" type="password" autocomplete="off" placeholder="HeyGen → Settings → API">
+<label for="ek">ElevenLabs API key (optional)</label><input id="ek" type="password" autocomplete="off" placeholder="Only if using your ElevenLabs voice">
+<label for="ev">ElevenLabs voice ID (optional)</label><input id="ev" placeholder="Your cloned voice ID">
 <label for="mf">Fast model</label><input id="mf" value="lightricks/ltx-2.5/text-to-video/fast">
 <label for="mp">Premium model</label><input id="mp" value="fal-ai/kling-video/v2.6/pro/text-to-video">
 <div class="row"><button class="p" id="save">Done</button></div>
@@ -167,7 +176,7 @@ const $=id=>document.getElementById(id);
 const vid=$('vid'),ov=$('ov'),tap=$('tap'),tag=$('tag'),msg=$('msg');
 const LLM='google/gemini-2.5-flash';
 const S={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-['key','mf','mp'].forEach(k=>{const v=S.get('dcs_'+k)||S.get('mvs_'+k);if(v)$(k).value=v});
+['key','mf','mp','hk','ek','ev'].forEach(k=>{const v=S.get('dcs_'+k)||S.get('mvs_'+k);if(v)$(k).value=v});
 if(!$('key').value&&S.get('falkey'))$('key').value=S.get('falkey');
 if(S.get('dcs_mf')===null&&$('mf').value==='fal-ai/wan-vace-14b')$('mf').value='lightricks/ltx-2.5/text-to-video/fast';
 let lib=[];try{lib=JSON.parse(S.get('dcs_lib')||'[]')}catch(e){}
@@ -196,7 +205,7 @@ async function llm(prompt,system,images){const d=await quick('openrouter/router/
 
 /* settings */
 $('setb').onclick=()=>$('sheet').classList.add('on');
-$('save').onclick=()=>{['key','mf','mp'].forEach(k=>S.set('dcs_'+k,$(k).value.trim()));$('sheet').classList.remove('on')};
+$('save').onclick=()=>{['key','mf','mp','hk','ek','ev'].forEach(k=>S.set('dcs_'+k,$(k).value.trim()));$('sheet').classList.remove('on')};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('save').click()};
 
 /* player + library */
@@ -216,22 +225,46 @@ $('bar').oninput=()=>{if(vid.duration){vid.pause();clearOv();vid.currentTime=$('
 
 /* director: question loop */
 const DIRECTOR=`You are the director inside Dream Chase AI Studio, a hyper-realistic AI video tool. Your job: turn the user's request into a perfect, specific instruction. If anything important is missing or unclear (for a new video: subject, action, setting, time of day, camera style, mood; for an edit: exact look, color, material, what replaces it), ask ONE short question with 2-4 tap options. Ask at most 3 questions total; after 3 answers you must be ready. Never ask about things already answered. When ready, write the final instruction: for a new video, a rich realistic prompt (real camera footage, natural skin texture, real lighting, no smoothing); for an edit, an instruction that names the exact object and says everything else in the video must stay identical. Reply ONLY JSON: {"ready":bool,"question":"","options":[""],"final":"","summary":"one plain sentence of what will be made"}`;
-async function step(){try{say('');const ctx=flow.type==='create'?'NEW VIDEO request: '+flow.req:'EDIT request. Selected: '+sel.label+' ('+sel.kind+'). Action: '+flow.act+'. User says: '+(flow.req||'(nothing)');
+async function step(){try{say('');const ctx=flow.type==='avatar'?'SCRIPT REQUEST: '+flow.req:flow.type==='create'?'NEW VIDEO request: '+flow.req:'EDIT request. Selected: '+sel.label+' ('+sel.kind+'). Action: '+flow.act+'. User says: '+(flow.req||'(nothing)');
   const qa=hist.map((h,i)=>'Q'+(i+1)+': '+h.q+' A: '+h.a).join('\n');
-  busyMini(true);const r=await llm(ctx+(qa?'\n'+qa:'')+'\nQuestions asked so far: '+hist.length,DIRECTOR,flow.type==='edit'&&sel.frame?[sel.frame]:[]);busyMini(false);
+  busyMini(true);const r=await llm(ctx+(qa?'\n'+qa:'')+'\nQuestions asked so far: '+hist.length,flow.type==='avatar'?AVDIR:DIRECTOR,flow.type==='edit'&&sel.frame?[sel.frame]:[]);busyMini(false);
   if(!r.ready&&hist.length<3&&r.question){$('askq').textContent=r.question;$('askin').value='';const o=$('askopts');o.innerHTML='';(r.options||[]).slice(0,4).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(t);o.appendChild(b)});$('askpill').textContent='Question '+(hist.length+1);flow.q=r.question;view('ask');if(flow.type==='edit')drawOv()}
-  else{flow.final=r.final||flow.req;$('fintext').textContent=r.summary||flow.final;view('final');if(flow.type==='edit')drawOv()}}
+  else{flow.final=r.final||flow.req;$('fintext').textContent=flow.type==='avatar'?flow.final:(r.summary||flow.final);$('finq').textContent=flow.type==='avatar'?"Here's what you'll say:":"Here's exactly what I'll make:";view('final');if(flow.type==='edit')drawOv()}}
   catch(e){busyMini(false);say(errText(e),1)}}
 function busyMini(on){say(on?'Thinking…':'')}
 function answer(a){if(!a)return;hist.push({q:flow.q,a});step()}
 $('askgo').onclick=()=>answer($('askin').value.trim());
 $('askskip').onclick=()=>{hist.push({q:flow.q,a:'You decide what looks most real.'});step()};
-$('finedit').onclick=()=>{if(flow.type==='create')view('create');else view('action')};
+$('finedit').onclick=()=>{if(flow.type!=='edit')view('create');else view('action')};
 
 /* create */
 chips($('tier'),'t',t=>tier=t);
-$('gen').onclick=()=>{const p=$('prompt').value.trim();if(!p)return say('Tell me what you want to see.',1);flow={type:'create',req:p};hist=[];step()};
-$('fingo').onclick=async()=>{if(flow.type==='create'){const m=tier==='pro'?$('mp').value.trim():$('mf').value.trim();
+let mode='scene',look='4a745243d7dd420bb3ebd6338f1ada98',fmt='9:16',vsrc='heygen';
+const HV={'4a745243d7dd420bb3ebd6338f1ada98':'b9d8ff5c5d78497e96c5bb3f541a6805','3decd3d5f5ea4ffe8d3666d4a1f0d997':'68daaa6c55764acfb21d11e3f827f9c3'};
+chips($('mode'),'m',m=>{mode=m;$('avf').hidden=m!=='avatar';$('tier').hidden=m==='avatar';$('upb').hidden=m==='avatar';$('prompt').placeholder=m==='avatar'?'What should you say? Type the script, or just the idea and the director will write it in your voice.':'What do you want to see? e.g. my crew laying fresh mulch at a nice house in Douglasville'});
+chips($('look'),'l',l=>look=l);chips($('fmt'),'f',f=>fmt=f);chips($('vsrc'),'s',v=>vsrc=v);
+const AVDIR=`You write spoken scripts for James Forsyth, a 20-year-old Georgia business owner (Lawn to the Max landscaping, Dream Chase OS app). His style: confident, direct, real, a little hype, "be different" energy, plain words, short punchy sentences, no corporate talk. If the user gave a full script, keep his exact words and only fix obvious typos. If they gave an idea, write a natural spoken script (30-60 seconds unless they say otherwise) with a strong first-line hook. Ask ONE short question with 2-4 tap options only if something essential is unclear (goal, audience, call to action); max 2 questions. Reply ONLY JSON: {"ready":bool,"question":"","options":[""],"final":"the exact words to speak, nothing else","summary":"the exact words to speak"}`;
+async function avatarRender(text){
+  const hk=$('hk').value.trim();if(!hk){$('sheet').classList.add('on');throw new Error('Add your HeyGen API key in Settings.')}
+  prog(true,'Rendering you',240);prog.set('run');
+  try{let voice={type:'text',input_text:text,voice_id:HV[look]};
+    if(vsrc==='eleven'){const ek=$('ek').value.trim(),ev=$('ev').value.trim();if(!ek||!ev)throw new Error('Add your ElevenLabs key and voice ID in Settings.');
+      const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ev)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':ek,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.9,style:.25,use_speaker_boost:true}})});
+      if(!r.ok)throw new Error('ElevenLabs: '+(await r.text()).slice(0,200));cfg();const au=await fal.storage.upload(new File([await r.blob()],'voice.mp3',{type:'audio/mpeg'}));voice={type:'audio',audio_url:au}}
+    const dim=fmt==='9:16'?{width:720,height:1280}:{width:1280,height:720};
+    const g=await fetch('https://api.heygen.com/v2/video/generate',{method:'POST',headers:{'x-api-key':hk,'content-type':'application/json'},body:JSON.stringify({video_inputs:[{character:{type:'avatar',avatar_id:look,avatar_style:'normal'},voice}],dimension:dim})});
+    const gj=await g.json();if(!g.ok||gj.error)throw new Error('HeyGen: '+JSON.stringify(gj.error||gj).slice(0,200));
+    const id=gj.data.video_id;let url=null;
+    for(let i=0;i<180&&!url;i++){await new Promise(r=>setTimeout(r,5000));
+      const st=await (await fetch('https://api.heygen.com/v1/video_status.get?video_id='+id,{headers:{'x-api-key':hk}})).json();const d=st.data||{};
+      if(d.status==='completed')url=d.video_url;else if(d.status==='failed')throw new Error('HeyGen: '+JSON.stringify(d.error||'render failed').slice(0,200))}
+    if(!url)throw new Error('HeyGen is taking too long. Check your HeyGen account for the video.');
+    try{cfg();const b=await (await fetch(url)).blob();url=await fal.storage.upload(new File([b],'avatar.mp4',{type:'video/mp4'}))}catch(e){}
+    prog.done();await new Promise(r=>setTimeout(r,700));return url}
+  finally{prog(false)}}
+$('gen').onclick=()=>{const p=$('prompt').value.trim();if(!p)return say(mode==='avatar'?'Type what you want to say.':'Tell me what you want to see.',1);flow={type:mode==='avatar'?'avatar':'create',req:p};hist=[];step()};
+$('fingo').onclick=async()=>{if(flow.type==='avatar'){try{const u=await avatarRender(flow.final);save(u,'Me: '+flow.final.slice(0,34))}catch(e){view('final');say(errText(e),1)}return}
+  if(flow.type==='create'){const m=tier==='pro'?$('mp').value.trim():$('mf').value.trim();
     try{const d=await run(m,{prompt:flow.final},'Rendering your video',tier==='pro'?80:45);save(d.video.url,flow.req.slice(0,40))}catch(e){view('final');say(errText(e),1)}}
   else render()};
 $('upb').onclick=()=>$('file').click();
