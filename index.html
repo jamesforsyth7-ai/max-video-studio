@@ -1177,7 +1177,11 @@ sb.auth.onAuthStateChange((ev,session)=>{if(session)setTimeout(loadFace,300);els
 
 /* face swap on photos: uses the saved face (or someone else's 3 photos) as identity reference */
 function nearAspect(){const r=MW()/MH(),A=[['21:9',21/9],['16:9',16/9],['3:2',1.5],['4:3',4/3],['5:4',1.25],['1:1',1],['4:5',.8],['3:4',.75],['2:3',2/3],['9:16',9/16]];return A.reduce((b,a)=>Math.abs(a[1]-r)<Math.abs(b[1]-r)?a:b)[0]}
-async function faceSwap(refs,whoTxt){if(!isPic)return say('Face swap works on photos right now. For a video, make the photo with your face first, then turn it into a scene.',1);
+async function faceSwapVideo(refs){const lb=sel.label,d0=vid.duration||0;if(d0>10.5)return say('Face swap works on videos up to 10 seconds. Trim it first, then try again.',1);
+  try{cfg();const src=await keep(cur);const kf=Math.max(1,Math.round((vid.currentTime||0)*24)+1);
+  const d=await run('fal-ai/pixverse/swap',{video_url:src,image_url:refs[0],mode:'person',keyframe_id:kf,resolution:'720p',original_sound_switch:true,_dur:Math.ceil(d0)||0},'Swapping the face',90);
+  save(d.video.url,'Face swap: '+lb);say('Done. Face swapped across the video.')}catch(e){view('action');drawOv();say(errText(e),1)}}
+async function faceSwap(refs,whoTxt){if(!isPic)return faceSwapVideo(refs);
   const lb=sel.label;try{cfg();const src=await keep(cur);
   const d=await run('fal-ai/nano-banana-pro/edit',{prompt:'Edit the FIRST image only. Replace the face of the person ('+lb+') with the face of '+whoTxt+' shown in the other reference images (front and side views). Match their exact identity: face shape, skin tone, eyes, nose, mouth, hairline, facial hair and age, 100% true to life, no beautifying or smoothing. Keep everything else in the first image exactly the same: head angle, expression, pose, body, hands, clothes, accessories, lighting, shadows, background, framing and photo grain.',image_urls:[src,...refs.slice(0,3)],aspect_ratio:nearAspect(),output_format:'jpeg'},'Swapping the face',40);
   save(d.images[0].url,'Face swap: '+lb,'photo');say('Done. Face swapped, everything else kept the same.')}catch(e){view('action');drawOv();say(errText(e),1)}}
