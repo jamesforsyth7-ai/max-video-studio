@@ -130,6 +130,8 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 #tag{position:absolute;z-index:5;transform:translate(-50%,-130%);background:var(--acc);color:#03140b;font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;white-space:nowrap;display:none;box-shadow:0 6px 20px #0008}
 #busy{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:#000c;text-align:center;padding:20px}
 #busy.on{display:grid}
+body:not(.has) #stage{display:none}
+body.rendering #stage{display:block!important}
 body.rendering{overflow:hidden}
 body.rendering #stage{position:fixed;inset:0;z-index:50;max-height:none;aspect-ratio:auto;border-radius:0;border:0}
 body.rendering #busy{background:radial-gradient(120% 70% at 50% 30%,#0f3322 0,#000 70%)}
@@ -436,7 +438,7 @@ let lib=[];try{lib=JSON.parse(S.get('dcs_lib')||'[]')}catch(e){}
 let cur=null,tier='fast',sel=null,act=null,flow=null,hist=[],tick=null;
 
 const say=(t,e)=>{msg.textContent=t||'';msg.className=e?'e':''};
-const view=v=>{document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
+const view=v=>{if(v==='create'){document.body.classList.remove('has');vid.pause&&vid.pause()}else if(cur)document.body.classList.add('has');document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
 const chips=(box,attr,cb)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr])});
 const errText=e=>{const d=e&&e.body&&e.body.detail;return d?(typeof d==='string'?d:(Array.isArray(d)?d.map(x=>x.msg||JSON.stringify(x)).join('; '):JSON.stringify(d))):(e&&e.message)||String(e)};
 function cfg(){if(!ME){showAuth();throw new Error('Please log in.')}}
@@ -987,7 +989,7 @@ $('lsend').onclick=async()=>{const q=$('lq').value.trim();if(!q)return;$('lq').v
 const fq=mk('Questions','Straight answers.');FAQ.forEach(([q,a])=>{const d=document.createElement('details');const s=document.createElement('summary');s.textContent=q;const p=document.createElement('p');p.textContent=a;d.append(s,p);fq.appendChild(d)});A.querySelector('.ft').before(fq);
 })();
 
-drawLib();if(lib[0])load(lib[0].url);else view('create');
+drawLib();view('create');
 
 }
 </script>
