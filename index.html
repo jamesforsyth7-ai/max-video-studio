@@ -310,11 +310,11 @@ body.rendering #pbar{width:280px}
 <div id="hg_list"></div><label for="hg_av">Or paste your avatar ID</label><input id="hg_av" placeholder="Avatar / look ID"><div class="row"><button id="hg_save">Use this avatar</button></div></div>
 <div class="sv" data-s="swap"><p class="q" id="sw_q">Swap in your face?</p>
 <div id="sw_have"><img id="sw_img" alt="Your face" style="width:140px;height:170px;object-fit:cover;border-radius:16px;border:2px solid var(--acc);display:block;margin:6px auto 10px"><div class="row"><button class="p" id="sw_yes">✓ Yes, use my face</button><button id="sw_retake">📷 Retake</button></div></div>
-<div id="sw_new" hidden><p class="stp">Let's make your face so the app can put you in. Take 3 photos: <b>1)</b> front of your face, close up <b>2)</b> side of your face <b>3)</b> full body, about 3 ft from the camera. Good light, no sunglasses or hat.</p><div class="row" style="margin-top:0"><button class="p" id="sw_cam">📷 Take photo 1 of 3</button></div><p class="stp" id="sw_step"></p><div class="facegrid" id="swface"></div></div>
+<div id="sw_new" hidden><p class="stp">Let's make your face so the app can put you in. Take 3 photos: <b>1)</b> front of your face, close up <b>2)</b> side of your face <b>3)</b> full body, about 3 ft from the camera. Good light, no sunglasses or hat.</p><div class="row" style="margin-top:0"><button class="p" id="sw_cam">📷 Take photo 1 of 3</button><button id="sw_lib">🖼 Pick from my photos</button></div><p class="stp" id="sw_step"></p><div class="facegrid" id="swface"></div></div>
 <div class="row"><button id="sw_other">👤 Use someone else's face</button></div><p class="stp" id="sw_msg"></p></div>
 <div class="sv" data-s="who"><p class="q">Who's in it?</p>
 <div class="whoopts"><button data-w="me">🙋 Me</button><button data-w="ai">🤖 Random AI person</button><button data-w="other">👤 Someone else</button><button data-w="none">🌿 No person</button></div>
-<div id="whoother" hidden><p class="stp">Take 3 photos of them: <b>1)</b> front of the face, close up <b>2)</b> side of the face <b>3)</b> full body, standing about 3 ft away. Good light, no sunglasses or hat.</p><div class="row" style="margin-top:0"><button class="p" id="whocam">📷 Take the 3 photos</button></div><p class="stp" id="camstep"></p><div class="facegrid" id="otherface"></div>
+<div id="whoother" hidden><p class="stp">Take 3 photos of them: <b>1)</b> front of the face, close up <b>2)</b> side of the face <b>3)</b> full body, standing about 3 ft away. Good light, no sunglasses or hat.</p><div class="row" style="margin-top:0"><button class="p" id="whocam">📷 Take the 3 photos</button><button id="wholib">🖼 Pick from photos</button></div><p class="stp" id="camstep"></p><div class="facegrid" id="otherface"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx)"><input type="checkbox" id="whoperm" style="width:auto;margin-top:3px"> I have this person's permission to use their face.</label>
 <div class="row"><button class="p" id="whogo">Continue</button></div></div><p class="stp" id="whomsg"></p></div>
 <div class="sv" data-s="voice"><p class="q">Clone your voice</p>
@@ -1175,7 +1175,7 @@ function whoDone(v){const r=whoRes;whoRes=null;$('sheet').classList.remove('on')
 document.querySelectorAll('.whoopts button').forEach(b=>b.onclick=()=>{const w=b.dataset.w;
   if(w==='me'){myFaceRefs().then(refs=>{if(!refs){const r=whoRes;whoRes=null;if(r)r(null);openSheet('avatar');say('Add your 3 face photos (or link your HeyGen avatar) first, then hit Generate again.',1);return}whoDone({kind:'me',refs})});return}
   if(w==='other'){$('whoother').hidden=false;return}whoDone({kind:w,refs:[]})});
-$('whogo').onclick=()=>{const u=faceTmp.otherface.filter(Boolean);if(u.length<3)return $('whomsg').textContent='Add all 3 photos: front, left side and right side.';if(!$('whoperm').checked)return $('whomsg').textContent='Please confirm you have their permission.';whoDone({kind:'other',refs:u})};
+$('whogo').onclick=()=>{const u=faceTmp.otherface.filter(Boolean);if(u.length<2)return $('whomsg').textContent='Add all 3 photos: front, left side and right side.';if(!$('whoperm').checked)return $('whomsg').textContent='Please confirm you have their permission.';whoDone({kind:'other',refs:u})};
 {const _sv=$('sheet').onclick;$('sheet').onclick=e=>{if(e.target.id==='sheet'&&whoRes){const r=whoRes;whoRes=null;r(null)}_sv&&_sv(e)}}
 {const _os2=openSheet;openSheet=function(v){_os2(v);if(v==='avatar')drawFaceGrid('myface',FACE)}}
 sb.auth.onAuthStateChange((ev,session)=>{if(session)setTimeout(loadFace,300);else FACE=[]});
@@ -1198,7 +1198,7 @@ window.__fs_other=async()=>{const w=await askWho();if(!w||!w.refs.length)return 
 
 /* "Me" = saved face photos; if none, the user's linked HeyGen avatar photo */
 let HGFACE=null;
-async function myFaceRefs(){if(FACE.length>=3)return FACE;if(HGFACE)return[HGFACE];
+async function myFaceRefs(){if(FACE.length>=1)return FACE;if(HGFACE)return[HGFACE];
   try{if(ME&&ME.heygen&&ME.avatar_id){say('Getting your HeyGen avatar…');const j=await fn('heygen_avatars');say('');const it=(j.items||[]).find(x=>x.id===ME.avatar_id)||(j.items||[])[0];if(it&&it.image){HGFACE=it.image;return[HGFACE]}}}catch(e){say('')}
   return null}
 /* someone else: guided camera, one photo per tap */
@@ -1218,13 +1218,13 @@ function busyStart(btn){busyEnd();const box=btn.closest('#askopts,.whoopts,.row,
 function busyEnd(){if(!BUSY)return;BUSY.btn.classList.remove('tapped');if(BUSY.box)BUSY.box.querySelectorAll('.dimx').forEach(x=>x.classList.remove('dimx'));BUSY=null;const el=document.getElementById('busyx');if(el)el.classList.remove('on')}
 function busySay(t,e){if(!BUSY)return;if(e)return busyEnd();if(t)busyEl().lastChild.textContent=t;else if(Date.now()-BUSY.t>400)busyEnd()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.closest('#nav')||b.closest('.facegrid')||['cred','pp','sw_cam','sw_retake','whocam','upb'].includes(b.id)){if(b.id==='sw_cam'||b.id==='whocam'){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),250)}return}
+  if(b.closest('#nav')||b.closest('.facegrid')||['cred','pp','sw_cam','sw_retake','whocam','upb','sw_lib','wholib'].includes(b.id)){if(b.id==='sw_cam'||b.id==='whocam'){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),250)}return}
   if(b.closest('.chips')&&!b.closest('#askopts')){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),220);return}
   busyStart(b)},true);
 /* ===== swap face flow ===== */
 let swapTarget='me';
 async function openSwap(){if(!sel)return say('Tap the face you want to swap first.',1);openSheet('swap');$('sw_msg').textContent='';$('sw_q').textContent='Swap the '+sel.label+' with your face?';
-  const refs=FACE.length>=3?FACE:(await myFaceRefs());
+  const refs=await myFaceRefs();
   if(refs&&refs.length){$('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=refs[0]}else showSwapNew()}
 let swI=0;const SWTXT=['Photo 1 of 3: front of your face, close up, look at the camera.','Photo 2 of 3: side of your face (turn your head to the side).','Photo 3 of 3: full body, phone about 3 ft away, head to toe.'];
 function showSwapNew(){$('sw_have').hidden=true;$('sw_new').hidden=false;swI=0;drawFaceGrid('swface',[]);$('sw_cam').textContent='📷 Take photo 1 of 3';$('sw_step').textContent=SWTXT[0]}
@@ -1234,8 +1234,14 @@ $('sw_cam').onclick=()=>{const inputs=document.querySelectorAll('#swface input')
     const u=faceTmp.swface.filter(Boolean);$('sw_step').textContent='Saving your face…';
     try{const {data:{session}}=await sb.auth.getSession();const {error}=await sb.from('studio_faces').upsert({user_id:session.user.id,urls:u,updated_at:new Date().toISOString()});if(error)throw error;FACE=u;drawFaceGrid('myface',FACE);
       $('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=u[0];$('sw_msg').textContent='Saved to your account ✓ Confirm to swap.'}catch(e){$('sw_step').textContent=errText(e)}},{once:true});inputs[k].click()};
-$('sw_yes').onclick=async()=>{const refs=FACE.length>=3?FACE:(await myFaceRefs());if(!refs)return showSwapNew();$('sheet').classList.remove('on');faceSwap(refs,'the user')};
+$('sw_yes').onclick=async()=>{const refs=await myFaceRefs();if(!refs)return showSwapNew();$('sheet').classList.remove('on');faceSwap(refs,'the user')};
 $('sw_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return;faceSwap(w.refs,w.kind==='me'?'the user':'this person (face close-ups and a full-body photo)')};
+
+/* pick existing photos from the camera roll (up to 3) */
+function pickLib(gridId,after){const f=document.createElement('input');f.type='file';f.accept='image/*';f.multiple=true;f.onchange=async()=>{const fs=[...f.files].slice(0,3);if(!fs.length)return;say('Uploading your photos…');
+  try{const urls=[];for(const x of fs)urls.push(await fal.storage.upload(x));const cur=faceTmp[gridId]||[];const merged=[...urls,...cur.filter(Boolean)].slice(0,3);drawFaceGrid(gridId,merged);say('');after&&after(merged)}catch(e){say(errText(e),1)}};f.click()}
+$('sw_lib').onclick=()=>pickLib('swface',async u=>{if(u.length<1)return;try{const {data:{session}}=await sb.auth.getSession();const {error}=await sb.from('studio_faces').upsert({user_id:session.user.id,urls:u,updated_at:new Date().toISOString()});if(error)throw error;FACE=u;drawFaceGrid('myface',FACE);$('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=u[0];$('sw_msg').textContent='Saved to your account ✓ Confirm to swap.'}catch(e){say(errText(e),1)}});
+$('wholib').onclick=()=>pickLib('otherface',u=>{$('camstep').textContent=u.length>=3?'Photos added ✓ Tick the box and tap Continue.':'Added '+u.length+' of 3. Add '+(3-u.length)+' more.'});
 
 }
 </script>
