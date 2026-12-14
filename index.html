@@ -271,6 +271,16 @@ body.rendering #pbar{width:280px}
 <div class="row"><button class="p" id="fingo">Render</button><button id="finedit" style="flex:0 0 auto">Edit</button></div>
 </div>
 
+<div data-v="frame">
+<span class="pill">First frame</span>
+<p class="q">Check the picture before it becomes a video</p>
+<p class="stp">Pictures are cheap, video isn't. Get the frame right first, then it gets animated.</p>
+<img id="frameimg" alt="First frame of your video" style="display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:14px;border:1px solid #2b6b55;background:#000">
+<textarea id="framefix" rows="2" style="margin-top:10px" placeholder="Something off? Say what to fix (optional)"></textarea>
+<div class="row"><button class="p" id="frameok">Animate it</button><button id="frameredo" style="flex:0 0 auto">New frame</button></div>
+<p class="stp" id="framemsg"></p>
+</div>
+
 <div data-v="ready">
 <p class="q">Something look off? Tap it.</p>
 <div class="row" style="margin-top:0"><button class="p" id="fix">Select in video</button><button id="new" style="flex:0 0 auto">New</button></div>
@@ -606,17 +616,20 @@ function showResearch(){let box=$('resbox');if(!box){box=document.createElement(
   const h=document.createElement('p');h.style.cssText='margin:0 0 6px;color:#e8bf62;font-weight:800';h.textContent='Researched so it matches the real thing:';box.appendChild(h);
   R.items.slice(0,4).forEach(it=>{const p=document.createElement('p');p.style.margin='0 0 4px';const b=document.createElement('b');b.textContent=it.name+': ';p.append(b,document.createTextNode((it.exact_visual||it.what||'').slice(0,180)));box.appendChild(p)});
   if((R.refs||[]).length){const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;margin-top:6px;overflow-x:auto';R.refs.forEach(r=>{const im=document.createElement('img');im.src=r.url;im.alt=r.name;im.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #2b6b55';row.appendChild(im)});box.appendChild(row)}}
-async function realPhoto(prompt,aspect,refs,label,faces){refs=(refs||[]).filter(Boolean);faces=(faces||[]).filter(Boolean);if(faces.length){refs=[...faces.slice(0,3),...refs.slice(0,3)];prompt+=' IDENTITY: the person in this photo must be the exact same real person shown in the first '+Math.min(3,faces.length)+' reference images (front and side views of their face) - same face shape, skin tone, eyes, nose, hairline, facial hair and age. Keep their face 100% true to life, no beautifying or smoothing. Use those reference photos only for the face and identity, not for clothing or background.'}
+async function realPhoto(prompt,aspect,refs,label,faces,opt){const go=opt&&opt.quiet?(m,i)=>quick(m,i):(m,i,l,e)=>run(m,i,l,e);refs=(refs||[]).filter(Boolean);faces=(faces||[]).filter(Boolean);if(faces.length){refs=[...faces.slice(0,3),...refs.slice(0,3)];prompt+=' IDENTITY: the person in this photo must be the exact same real person shown in the first '+Math.min(3,faces.length)+' reference images (front and side views of their face) - same face shape, skin tone, eyes, nose, hairline, facial hair and age. Keep their face 100% true to life, no beautifying or smoothing. Use those reference photos only for the face and identity, not for clothing or background.'}
   const names=(flow&&flow.research&&flow.research.refs||[]).map(r=>r.name).join(', ');
-  const d=refs.length?await run('fal-ai/nano-banana-pro/edit',{prompt:prompt+(names&&!faces.length?' The reference images show the exact real '+names+' - match their shape, parts, colors and decals exactly, but do NOT copy their backgrounds.':' Match the reference images exactly for the subjects they show.')+' Photoreal, true-to-life.',image_urls:refs.slice(0,6),aspect_ratio:aspect,output_format:'jpeg'},label,40)
-    :await run('fal-ai/nano-banana-pro',{prompt,aspect_ratio:aspect,enable_web_search:true,output_format:'jpeg'},label,35);
+  const d=refs.length?await go('fal-ai/nano-banana-pro/edit',{prompt:prompt+(names&&!faces.length?' The reference images show the exact real '+names+' - match their shape, parts, colors and decals exactly, but do NOT copy their backgrounds.':' Match the reference images exactly for the subjects they show.')+' Photoreal, true-to-life.',image_urls:refs.slice(0,6),aspect_ratio:aspect,output_format:'jpeg'},label,40)
+    :await go('fal-ai/nano-banana-pro',{prompt,aspect_ratio:aspect,enable_web_search:true,output_format:'jpeg'},label,35);
   return d.images[0].url}
 $('fingo').onclick=async()=>{if(flow.type==='photo'){try{const u=await realPhoto(flow.final+(flow.who&&flow.who.kind==='none'?' No people anywhere in the shot.':''),'3:4',(flow.research.refs||[]).map(r=>r.url),'Creating your photo',flow.who&&flow.who.refs);save(u,flow.req.slice(0,40),'photo')}catch(e){view('final');say(errText(e),1)}return}
   if(flow.type==='avatar'){try{const u=await avatarRender(flow.final);save(u,'Me: '+flow.final.slice(0,34))}catch(e){view('final');say(errText(e),1)}return}
-  if(flow.type==='create'){const m=tier==='pro'?$('mp').value.trim():$('mf').value.trim();
-    try{const key=await realPhoto(flow.final+(flow.who&&flow.who.kind==='none'?' No people anywhere in the shot.':''),'9:16',(flow.research.refs||[]).map(r=>r.url),'Building the first frame',flow.who&&flow.who.refs);
-      const d=await run('fal-ai/kling-video/v2.5-turbo/pro/image-to-video',{image_url:key,prompt:(flow.motion||'subtle natural movement, handheld camera')+'. Real-time, normal speed, no slow motion. Keep every object exactly as in the image.',duration:tier==='pro'?'10':'5',negative_prompt:'slow motion, morphing, warping, melting, extra limbs, cartoon, cgi, oversaturated, plastic skin'},'Animating your video',tier==='pro'?90:60);save(d.video.url,flow.req.slice(0,40))}catch(e){view('final');say(errText(e),1)}}
+  if(flow.type==='create'){try{await makeFrame()}catch(e){view('final');say(errText(e),1)}}
   else render()};
+async function makeFrame(fix){const p=flow.final+(flow.who&&flow.who.kind==='none'?' No people anywhere in the shot.':'')+(fix?' CORRECTION FROM THE USER (must be fixed in this image): '+fix:'');
+  flow.key=await realPhoto(p,'9:16',(flow.research.refs||[]).map(r=>r.url),fix?'Fixing the first frame':'Building the first frame',flow.who&&flow.who.refs);
+  $('frameimg').src=flow.key;$('framefix').value='';$('framemsg').textContent='Animating costs '+(tier==='pro'?30:15)+' credits. A new frame costs 7.';view('frame')}
+$('frameok').onclick=async()=>{if(!flow||!flow.key)return;try{const d=await run('fal-ai/kling-video/v2.5-turbo/pro/image-to-video',{image_url:flow.key,prompt:(flow.motion||'subtle natural movement, handheld camera')+'. Real-time, normal speed, no slow motion. Keep every object exactly as in the image.',duration:tier==='pro'?'10':'5',negative_prompt:'slow motion, morphing, warping, melting, extra limbs, cartoon, cgi, oversaturated, plastic skin'},'Animating your video',tier==='pro'?90:60);save(d.video.url,flow.req.slice(0,40))}catch(e){view('frame');say(errText(e),1)}};
+$('frameredo').onclick=async()=>{if(!flow)return;try{await makeFrame($('framefix').value.trim())}catch(e){view('frame');say(errText(e),1)}};
 $('upb').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{cfg();say('Uploading…');const u=await fal.storage.upload(f);say('');save(u,f.name.slice(0,40),f.type.startsWith('image')?'photo':'video')}catch(e){say(errText(e),1)}};
 $('new').onclick=()=>{view('create');say('')};
@@ -760,9 +773,9 @@ function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
   W.shots.forEach((s,i)=>{tot+=shotCost(s);const c=document.createElement('div');c.className='shot';
     const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~'+shotCost(s)+' cr';
     const p=document.createElement('p');p.textContent='"'+s.text+'"';c.append(h,p);
-    if(s.type==='broll'){const ta=document.createElement('textarea');ta.rows=2;ta.value=s.prompt;ta.oninput=()=>{s.prompt=ta.value;s.clip=null};c.appendChild(ta);
+    if(s.type==='broll'){const ta=document.createElement('textarea');ta.rows=2;ta.value=s.prompt;ta.oninput=()=>{s.prompt=ta.value;s.clip=null;s.frame=null};c.appendChild(ta);
       const lab=document.createElement('label');lab.textContent='Character'+(s.suggest?' (suggested for this shot)':'');lab.style.cssText='display:block;font-size:13px;color:var(--dim);margin:10px 0 6px';c.appendChild(lab);
-      const ch=document.createElement('div');ch.className='chips';[['none','None'],['me','Me'],['upload','Someone else'],['ai','AI-made']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;if(s.char===v)b.className='on';b.onclick=async()=>{if(v==='me'&&!(await myFaceRefs())){$('wiz').classList.remove('on');openSheet('avatar');say('Add your 3 face photos (or link your HeyGen avatar) first so you show up in your ads.',1);return}s.char=v;s.clip=null;drawShots()};ch.appendChild(b)});c.appendChild(ch);
+      const ch=document.createElement('div');ch.className='chips';[['none','None'],['me','Me'],['upload','Someone else'],['ai','AI-made']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;if(s.char===v)b.className='on';b.onclick=async()=>{if(v==='me'&&!(await myFaceRefs())){$('wiz').classList.remove('on');openSheet('avatar');say('Add your 3 face photos (or link your HeyGen avatar) first so you show up in your ads.',1);return}s.char=v;s.clip=null;s.frame=null;drawShots()};ch.appendChild(b)});c.appendChild(ch);
       if(s.char==='upload'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.marginTop='8px';f.onchange=async()=>{try{cfg();s.charUrl=await fal.storage.upload(f.files[0]);lab.textContent='Character uploaded ✓'}catch(e){alertw(errText(e))}};c.appendChild(f)}
       if(s.char==='ai'){const d=document.createElement('input');d.style.marginTop='8px';d.placeholder='Describe them: e.g. friendly crew member, 25, green polo';d.value=s.charDesc;d.oninput=()=>{s.charDesc=d.value;s.charUrl=null};c.appendChild(d)}}
     box.appendChild(c)});
@@ -785,13 +798,28 @@ function wavFrom(buf,s,e){const sr=buf.sampleRate,a=Math.floor(s*sr),b=Math.min(
   for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,ch[a+i]));o.setInt16(44+i*2,v<0?v*32768:v*32767,true)}return new Blob([o],{type:'audio/wav'})}
 async function heygenClip(audioUrl){return heygenRender(audioUrl,'9:16')}
 const charCache={};
-async function brollClip(s,d){let char=s.char==='upload'?s.charUrl:null;
-  if(s.char==='ai'){const key=s.charDesc||'friendly young landscaper in green polo';char=charCache[key]||(charCache[key]=await realPhoto('candid real photo, front-facing, natural light, plain outdoor background: '+key+'. Natural skin texture, shot on iPhone 15 Pro.','3:4',[],'Making your character'))}
+async function brollFrame(s){let char=s.char==='upload'?s.charUrl:null;
+  if(s.char==='ai'){const key=s.charDesc||'friendly young landscaper in green polo';char=charCache[key]||(charCache[key]=await realPhoto('candid real photo, front-facing, natural light, plain outdoor background: '+key+'. Natural skin texture, shot on iPhone 15 Pro.','3:4',[],'Making your character',null,{quiet:true}))}
   const refs=[...(char?[char]:[]),...((W.research&&W.research.refs)||[]).map(r=>r.url)];const faces=s.char==='me'?((await myFaceRefs())||[]):[];
   const still=W.style==='neon'?s.prompt+'. 3D animated motion graphics, cinematic.':s.prompt+(char?' The person must look exactly like the person in the first reference image.':'');
-  const key=await realPhoto(still,'9:16',refs,'B-roll first frame',faces);
+  return realPhoto(still,'9:16',refs,'B-roll first frame',faces,{quiet:true})}
+async function brollClip(s,d){const key=s.frame||(s.frame=await brollFrame(s));
   const r=await quick('fal-ai/kling-video/v2.5-turbo/pro/image-to-video',{image_url:key,prompt:(s.motion||'natural real-time movement, subtle handheld camera')+'. Normal speed, no slow motion. Keep everything exactly as in the image.',duration:d<=5?'5':'10',negative_prompt:'slow motion, morphing, warping, cartoon'+(W.style==='street'?', cgi, animation':'')+', oversaturated'});return r.video.url}
 
+function approveFrames(shots){return new Promise(res=>{const o=document.createElement('div');o.setAttribute('role','dialog');o.setAttribute('aria-label','Check your B-roll first frames');
+  o.style.cssText='position:fixed;inset:0;z-index:99;background:#000000f0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)';
+  const w=document.createElement('div');w.style.cssText='max-width:720px;margin:auto';const h=document.createElement('p');h.className='q';h.style.margin='0 0 4px';h.textContent='Check your B-roll first frames';
+  const sub=document.createElement('p');sub.className='stp';sub.style.margin='0 0 12px';sub.textContent="Pictures are cheap, video isn't. Redo any frame that looks off before it gets animated.";
+  const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px';
+  shots.forEach(s=>{const c=document.createElement('div');c.style.cssText='background:#0d1a15;border:1px solid #2b6b55;border-radius:14px;padding:8px';
+    const im=document.createElement('img');im.src=s.frame;im.alt='First frame: '+s.text.slice(0,60);im.style.cssText='display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#000';
+    const t=document.createElement('p');t.textContent='"'+s.text.slice(0,70)+'"';t.style.cssText='font-size:12px;color:#cfd8d3;margin:6px 0';
+    const b=document.createElement('button');const lbl='New frame (7 credits)';b.textContent=lbl;b.style.width='100%';
+    b.onclick=async()=>{b.disabled=true;b.textContent='Making a new one...';im.style.opacity=.4;try{s.frame=await brollFrame(s);im.src=s.frame}catch(e){toast(errText(e))}im.style.opacity=1;b.disabled=false;b.textContent=lbl};
+    c.append(im,t,b);g.appendChild(c)});
+  const r=document.createElement('div');r.className='row';r.style.marginTop='14px';const ok=document.createElement('button');ok.className='p';ok.textContent='Looks good, animate all';
+  const no=document.createElement('button');no.textContent='Stop';no.style.flex='0 0 auto';ok.onclick=()=>{o.remove();res(true)};no.onclick=()=>{o.remove();res(false)};
+  r.append(ok,no);w.append(h,sub,g,r);o.appendChild(w);document.body.appendChild(o);ok.focus()})}
 /* build */
 async function buildAd(){
   try{cfg()}catch(e){return alertw(e.message)}
@@ -811,6 +839,11 @@ async function buildAd(){
     W.shots.forEach(s=>{const a=pos,b=pos+s.text.length-1;s.t0=st[Math.min(a,st.length-1)]||0;s.t1=en[Math.min(b,en.length-1)]||s.t0+1;pos+=s.text.length+1});
     W.shots.forEach((s,i)=>{s.a=i?s.t0:0;s.b=i<W.shots.length-1?W.shots[i+1].t0:vbuf.duration+.4});
     const words=[];{let cur='',ws=null;for(let i=0;i<align.characters.length;i++){const c=align.characters[i];if(/\s/.test(c)){if(cur)words.push({w:cur,s:ws,e:en[i-1]});cur='';ws=null}else{if(!cur)ws=st[i];cur+=c}}if(cur)words.push({w:cur,s:ws,e:en[en.length-1]})}
+    /* image first: make every B-roll first frame, let the user approve them before any video credits are spent */
+    const needF=W.shots.filter(s=>s.type==='broll'&&!s.clip&&!s.frame);
+    if(needF.length){needF.forEach(s=>task('f'+W.shots.indexOf(s),40,'B-roll first frames'));const fr=await Promise.allSettled(needF.map(s=>brollFrame(s).then(u=>{s.frame=u;done('f'+W.shots.indexOf(s))})));const fb=fr.find(x=>x.status==='rejected');if(fb)throw fb.reason}
+    const toAnim=W.shots.filter(s=>s.type==='broll'&&!s.clip);
+    if(toAnim.length&&!(await approveFrames(toAnim))){bp(false);W.proj=Object.assign({},P,{voiceUrl,align,text});$('wiz').classList.add('on');say('Stopped before animating. No video credits used.');return}
     /* clips in parallel */
     const jobs=[];
     W.shots.forEach((s,i)=>{if(s.clip)return;const d=s.b-s.a;
@@ -1273,7 +1306,7 @@ function promo(title,text,cta,go,alt){let el=$('promox');if(!el){el=document.cre
   el.querySelector('h4').textContent=title;el.querySelector('p').textContent=text;const b=el.querySelector('[data-c]');b.textContent=cta;b.onclick=()=>{el.classList.remove('on');go()};
   if(alt){const a=document.createElement('button');a.textContent=alt[0];a.onclick=()=>{el.classList.remove('on');alt[1]()};el.querySelector('.row').appendChild(a)}
   el.querySelector('.x').onclick=()=>el.classList.remove('on');el.classList.add('on')}
-function genCost(){const p=($('prompt').value||'');if(mode==='photo')return 9;if(mode==='avatar')return Math.max(2,Math.ceil((p.length||200)/80));return tier==='pro'?39:24}
+function genCost(){const p=($('prompt').value||'');if(mode==='photo')return 9;if(mode==='avatar')return Math.max(2,Math.ceil((p.length||200)/80));return tier==='pro'?42:27}
 function genLabel(){const g=$('gen');if(!g||g.classList.contains('loadx'))return;const c=genCost();const have=ME?ME.credits:null;
   g.textContent=have!==null&&have<c?'Get credits to make this':(mode==='photo'?'Create photo':mode==='avatar'?'Make me talk':'Create scene')+' · ~'+c+' credits'}
 let promoShown={};
