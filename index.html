@@ -1161,7 +1161,6 @@ const _os=openSheet;openSheet=function(v){_os(v);if(v==='account')loadRef()};
 
 drawLib();view('create');
 
-}
 
 /* ===== who's in it + face photos (saved to account) ===== */
 let FACE=[];const WHO_TXT={me:'the user themself - their real face comes from reference photos.',other:'a specific real person whose face comes from reference photos.',ai:'a realistic random AI-generated person (not a real or famous person).',none:'NO people at all.'};
@@ -1237,6 +1236,8 @@ $('sw_cam').onclick=()=>{const inputs=document.querySelectorAll('#swface input')
       $('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=u[0];$('sw_msg').textContent='Saved to your account ✓ Confirm to swap.'}catch(e){$('sw_step').textContent=errText(e)}},{once:true});inputs[k].click()};
 $('sw_yes').onclick=async()=>{const refs=FACE.length>=3?FACE:(await myFaceRefs());if(!refs)return showSwapNew();$('sheet').classList.remove('on');faceSwap(refs,'the user')};
 $('sw_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return;faceSwap(w.refs,w.kind==='me'?'the user':'this person (face close-ups and a full-body photo)')};
+
+}
 </script>
 </body>
 </html>
