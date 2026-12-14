@@ -464,8 +464,8 @@ $('sheet').onclick=e=>{if(e.target.id==='sheet')$('save').click()};
 
 /* player + library */
 var load=function(url){cur=url;const it0=lib.find(r=>r.url===url);isPic=!!(it0&&it0.kind==='photo')||/\.(jpe?g|png|webp)(\?|$)/i.test(url);
-  if(isPic){vid.pause();vid.hidden=true;$('ctr').hidden=true;const p=$('pic');p.hidden=false;p.onload=()=>{if(p.naturalWidth)$('stage').style.aspectRatio=p.naturalWidth+'/'+p.naturalHeight};p.src=url;$('empty').hidden=true;$('dlb').hidden=false;sel=null;view('ready');drawLib();return}
-  $('pic').hidden=true;vid.src=url;vid.hidden=false;$('empty').hidden=true;$('ctr').hidden=false;$('dlb').hidden=false;sel=null;view('ready');drawLib();
+  if(isPic){vid.pause();vid.hidden=true;$('ctr').hidden=true;const p=$('pic');p.hidden=false;p.onload=()=>{if(p.naturalWidth)$('stage').style.aspectRatio=p.naturalWidth+'/'+p.naturalHeight};p.src=url;$('empty').hidden=true;$('dlb').hidden=false;sel=null;$('fix').textContent='Select in photo';view('ready');drawLib();return}
+  $('fix').textContent='Select in video';$('pic').hidden=true;vid.src=url;vid.hidden=false;$('empty').hidden=true;$('ctr').hidden=false;$('dlb').hidden=false;sel=null;view('ready');drawLib();
   vid.onloadedmetadata=()=>{if(vid.videoWidth)$('stage').style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight}}
 function save(url,name,kind){lib.unshift({url,name,t:Date.now(),kind:kind||'video'});lib=lib.slice(0,60);S.set('dcs_lib',JSON.stringify(lib));load(url)}
 var drawLib=function(){$('libe').hidden=lib.length>0;$('lib').innerHTML='';lib.forEach(r=>{const c=document.createElement('div');c.className='card'+(r.url===cur?' on':'');
@@ -480,12 +480,14 @@ vid.ontimeupdate=()=>{if(vid.duration)$('bar').value=vid.currentTime/vid.duratio
 $('bar').oninput=()=>{if(vid.duration){vid.pause();clearOv();vid.currentTime=$('bar').value/1000*vid.duration}};
 
 /* director: question loop */
-const DIRECTOR=`You are the director inside Dream Chase AI Studio, a hyper-realistic AI video tool. Your job: turn the user's request into a perfect, specific instruction. If anything important is missing or unclear (for a new video: subject, action, setting, time of day, camera style, mood; for an edit: exact look, color, material, what replaces it), ask ONE short question with 2-4 tap options. Ask at most 3 questions total; after 3 answers you must be ready. Never ask about things already answered. When ready, write the final instruction: for a new video, a rich realistic prompt (real camera footage, natural skin texture, real lighting, no smoothing); for an edit, an instruction that names the exact object and says everything else in the video must stay identical. Reply ONLY JSON: {"ready":bool,"question":"","options":[""],"final":"","summary":"one plain sentence of what will be made"}`;
-async function step(){try{say('');const ctx=flow.type==='avatar'?'GOAL='+goal+'. SCRIPT REQUEST: '+flow.req:(flow.type==='create'||flow.type==='photo')?(flow.type==='photo'?'NEW PHOTO request (one photoreal still image, real camera, natural light, real textures): ':'NEW VIDEO request: ')+flow.req:'EDIT request. Selected: '+sel.label+' ('+sel.kind+'). Action: '+flow.act+'. User says: '+(flow.req||'(nothing)');
-  const qa=hist.map((h,i)=>'Q'+(i+1)+': '+h.q+' A: '+h.a).join('\n');
+const REAL=`REALISM RULES (always): Write prompts in this order: subject (most important, exact details first) -> environment -> camera (angle, shot size, lens in mm, real camera body e.g. "shot on iPhone 15 Pro main camera" or "Sony A7 IV, 35mm") -> one NAMED light source with direction (e.g. "late-afternoon sun low behind the house, from camera left") -> mood in 1-2 words -> realism cues. Realism cues: candid real photo/footage, natural skin texture with pores, real fabric wrinkles, imperfect framing, uneven real lighting, slight motion blur, realistic phone compression, true-to-life color (no oversaturation, no HDR glow, no plastic or waxy look, no perfect symmetry). Grass must look real: uneven blade heights, some clover and weeds, worn spots, natural color variation, real soil edges - never carpet-perfect neon stripes. Ground every named product, place, outfit and brand in the RESEARCH facts exactly (shape, how a person uses it, colors, decals, size vs a person); never swap in a different model. For video, keep motion real-time, normal speed, no slow motion.`;
+const DIRECTOR=`You are the director inside Dream Chase AI Studio, a hyper-realistic AI video tool. Your job: turn the user's request into a perfect, specific instruction. If anything important is missing or unclear (for a new video: subject, action, setting, time of day, camera style, mood; for an edit: exact look, color, material, what replaces it), ask ONE short question with 2-4 tap options. Ask at most 3 questions total; after 3 answers you must be ready. Never ask about things already answered. When ready, write the final instruction: for a new video or photo, a still-image prompt that follows the REALISM RULES and RESEARCH facts exactly, plus "motion": only what moves and the camera move (for video); for an edit, an instruction that names the exact object and says everything else in the video must stay identical. Reply ONLY JSON: {"ready":bool,"question":"","options":[""],"final":"","motion":"","summary":"one plain sentence of what will be made"}
+`+REAL;
+async function step(){try{say('');if((flow.type==='create'||flow.type==='photo')&&!flow.research){say('Researching the real details…');try{flow.research=await fn('research',{text:flow.req})}catch(e){flow.research={items:[],refs:[]}}refreshMe()}const ctx=flow.type==='avatar'?'GOAL='+goal+'. SCRIPT REQUEST: '+flow.req:(flow.type==='create'||flow.type==='photo')?(flow.type==='photo'?'NEW PHOTO request (one photoreal still image, real camera, natural light, real textures): ':'NEW VIDEO request: ')+flow.req:'EDIT request. Selected: '+sel.label+' ('+sel.kind+'). Action: '+flow.act+'. User says: '+(flow.req||'(nothing)');
+  const qa=hist.map((h,i)=>'Q'+(i+1)+': '+h.q+' A: '+h.a).join('\n')+(flow.research?'\nRESEARCH: '+JSON.stringify({items:flow.research.items,environment:flow.research.environment_notes,avoid:flow.research.must_avoid}):'');
   busyMini(true);const r=await llm(ctx+(qa?'\n'+qa:'')+'\nQuestions asked so far: '+hist.length,flow.type==='avatar'?AVDIR:DIRECTOR,flow.type==='edit'&&sel.frame?[sel.frame]:[]);busyMini(false);
   if(!r.ready&&hist.length<3&&r.question){$('askq').textContent=r.question;$('askin').value='';const o=$('askopts');o.innerHTML='';(r.options||[]).slice(0,4).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(t);o.appendChild(b)});$('askpill').textContent='Question '+(hist.length+1);flow.q=r.question;view('ask');if(flow.type==='edit')drawOv()}
-  else{flow.final=r.final||flow.req;$('fintext').textContent=flow.type==='avatar'?flow.final:(r.summary||flow.final);$('finq').textContent=flow.type==='avatar'?"Here's what you'll say:":"Here's exactly what I'll make:";view('final');if(flow.type==='edit')drawOv()}}
+  else{flow.final=r.final||flow.req;flow.motion=r.motion||'';$('fintext').textContent=flow.type==='avatar'?flow.final:(r.summary||flow.final);showResearch();$('finq').textContent=flow.type==='avatar'?"Here's what you'll say:":"Here's exactly what I'll make:";view('final');if(flow.type==='edit')drawOv()}}
   catch(e){busyMini(false);say(errText(e),1)}}
 function busyMini(on){say(on?'Thinking…':'')}
 function answer(a){if(!a)return;hist.push({q:flow.q,a});step()}
@@ -509,17 +511,28 @@ async function heygenRender(audioUrl,aspect){const {id}=await fn('heygen_create'
 async function avatarRender(text){prog(true,'Rendering you',240);prog.set('run');
   try{const v=await ttsUpload(text);const url=await heygenRender(v.url,fmt);prog.done();await sleep(700);return url}finally{prog(false)}}
 $('gen').onclick=()=>{const p=$('prompt').value.trim();if(!p)return say(mode==='avatar'?'Type what you want to say.':'Tell me what you want to see.',1);flow={type:mode==='avatar'?'avatar':mode==='photo'?'photo':'create',req:p};hist=[];step()};
-$('fingo').onclick=async()=>{if(flow.type==='photo'){try{const d=await run('fal-ai/flux-pro/v1.1-ultra',{prompt:flow.final,aspect_ratio:'3:4',raw:true,output_format:'jpeg'},'Creating your photo',25);save(d.images[0].url,flow.req.slice(0,40),'photo')}catch(e){view('final');say(errText(e),1)}return}
+
+function showResearch(){let box=$('resbox');if(!box){box=document.createElement('div');box.id='resbox';box.style.cssText='margin-top:10px;font-size:13px;color:#cfd8d3';$('fintext').after(box)}box.innerHTML='';const R=flow&&flow.research;if(!R||!(R.items||[]).length||flow.type==='avatar'||flow.type==='edit')return;
+  const h=document.createElement('p');h.style.cssText='margin:0 0 6px;color:#e8bf62;font-weight:800';h.textContent='Researched so it matches the real thing:';box.appendChild(h);
+  R.items.slice(0,4).forEach(it=>{const p=document.createElement('p');p.style.margin='0 0 4px';const b=document.createElement('b');b.textContent=it.name+': ';p.append(b,document.createTextNode((it.exact_visual||it.what||'').slice(0,180)));box.appendChild(p)});
+  if((R.refs||[]).length){const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;margin-top:6px;overflow-x:auto';R.refs.forEach(r=>{const im=document.createElement('img');im.src=r.url;im.alt=r.name;im.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #2b6b55';row.appendChild(im)});box.appendChild(row)}}
+async function realPhoto(prompt,aspect,refs,label){refs=(refs||[]).filter(Boolean);
+  const names=(flow&&flow.research&&flow.research.refs||[]).map(r=>r.name).join(', ');
+  const d=refs.length?await run('fal-ai/nano-banana-pro/edit',{prompt:prompt+(names?' The reference images show the exact real '+names+' - match their shape, parts, colors and decals exactly, but do NOT copy their backgrounds.':' Match the reference images exactly for the subjects they show.')+' Photoreal, true-to-life.',image_urls:refs.slice(0,6),aspect_ratio:aspect,output_format:'jpeg'},label,40)
+    :await run('fal-ai/nano-banana-pro',{prompt,aspect_ratio:aspect,enable_web_search:true,output_format:'jpeg'},label,35);
+  return d.images[0].url}
+$('fingo').onclick=async()=>{if(flow.type==='photo'){try{const u=await realPhoto(flow.final,'3:4',(flow.research.refs||[]).map(r=>r.url),'Creating your photo');save(u,flow.req.slice(0,40),'photo')}catch(e){view('final');say(errText(e),1)}return}
   if(flow.type==='avatar'){try{const u=await avatarRender(flow.final);save(u,'Me: '+flow.final.slice(0,34))}catch(e){view('final');say(errText(e),1)}return}
   if(flow.type==='create'){const m=tier==='pro'?$('mp').value.trim():$('mf').value.trim();
-    try{const d=await run(m,{prompt:flow.final},'Rendering your video',tier==='pro'?80:45);save(d.video.url,flow.req.slice(0,40))}catch(e){view('final');say(errText(e),1)}}
+    try{const key=await realPhoto(flow.final,'9:16',(flow.research.refs||[]).map(r=>r.url),'Building the first frame');
+      const d=await run('fal-ai/kling-video/v2.5-turbo/pro/image-to-video',{image_url:key,prompt:(flow.motion||'subtle natural movement, handheld camera')+'. Real-time, normal speed, no slow motion. Keep every object exactly as in the image.',duration:tier==='pro'?'10':'5',negative_prompt:'slow motion, morphing, warping, melting, extra limbs, cartoon, cgi, oversaturated, plastic skin'},'Animating your video',tier==='pro'?90:60);save(d.video.url,flow.req.slice(0,40))}catch(e){view('final');say(errText(e),1)}}
   else render()};
 $('upb').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{cfg();say('Uploading…');const u=await fal.storage.upload(f);say('');save(u,f.name.slice(0,40),f.type.startsWith('image')?'photo':'video')}catch(e){say(errText(e),1)}};
 $('new').onclick=()=>{view('create');say('')};
 
 /* select */
-$('fix').onclick=()=>{vid.pause();view('select');say('')};
+$('fix').onclick=()=>{vid.pause();view('select');say('');document.querySelector('[data-v="select"] .q').textContent=isPic?'Tap the person, place or thing you want to fix.':'Slide to a clear frame, then tap the person, place or thing.'};
 $('cancel').onclick=()=>view('ready');
 $('retry').onclick=()=>{clearOv();view('select')};
 function rect(){const r=$('stage').getBoundingClientRect(),vw=MW(),vh=MH(),sc=Math.min(r.width/vw,r.height/vh);return{r,sc,ox:(r.width-vw*sc)/2,oy:(r.height-vh*sc)/2,vw,vh}}
@@ -624,17 +637,18 @@ type "talk" = the owner on camera (expensive). For Street Pitch use talk ONLY fo
 For each broll write "prompt": a vivid, specific shot for a video model that shows what the words say. Street Pitch: photoreal, real phone/gimbal footage, natural light, realistic people, no text on screen. Neon Demo: 3D animated motion graphics, dark space, neon green and cyan glow, floating app UI cards, cinematic camera moves, no readable text.
 "character": "suggest" only if the shot clearly needs a specific recurring person (e.g. the owner or crew doing the work); otherwise "none". Prefer none.
 Also return hook_text (max 5 words, all caps, for a big on-screen hook) and keywords (6-10 single words from the script to emphasize in captions).
-Reply ONLY JSON: {"hook_text":"","keywords":[""],"segments":[{"text":"","type":"talk|broll","prompt":"","character":"none|suggest"}]}`;
+Reply ONLY JSON: {"hook_text":"","keywords":[""],"segments":[{"text":"","type":"talk|broll","prompt":"still-image prompt following the realism rules","motion":"only what moves + camera move","character":"none|suggest"}]}`;
 async function planShots(){const sc=W.script||$('w_script').value.trim();W.script=sc;
   $('wnext').disabled=true;$('wnext').textContent='Planning…';
-  try{const r=await llm('STYLE: '+W.style+'\nLENGTH: '+W.len+'s\nSCRIPT: '+sc,SHOTDOC);
+  try{if(!W.research){$('wnext').textContent='Researching…';try{W.research=await fn('research',{text:JSON.stringify(brief())+' SCRIPT: '+sc})}catch(e){W.research={items:[],refs:[]}}}
+    const r=await llm('STYLE: '+W.style+'\nLENGTH: '+W.len+'s\nSCRIPT: '+sc+'\nRESEARCH (use exactly in shot prompts): '+JSON.stringify({items:W.research.items,environment:W.research.environment_notes,avoid:W.research.must_avoid})+'\n'+REAL,SHOTDOC);
     W.meta={hook:r.hook_text||'',keywords:(r.keywords||[]).map(k=>k.toLowerCase())};
-    W.shots=(r.segments||[]).filter(s=>s.text).map(s=>({text:s.text.trim(),type:W.style==='neon'?'broll':s.type,prompt:s.prompt||'',char:'none',suggest:s.character==='suggest',charUrl:null,charDesc:'',clip:null}));
+    W.shots=(r.segments||[]).filter(s=>s.text).map(s=>({text:s.text.trim(),type:W.style==='neon'?'broll':s.type,prompt:s.prompt||'',motion:s.motion||'',char:'none',suggest:s.character==='suggest',charUrl:null,charDesc:'',clip:null}));
     if(!W.shots.length)throw new Error('Could not plan shots, try again.');drawShots()}
   catch(e){W.shots=null;alertw(errText(e))}
   $('wnext').disabled=false;wshow()}
 const secs=t=>Math.max(1,t.split(/\s+/).length/2.5);
-function shotCost(s){const d=secs(s.text);if(s.type==='talk')return d*0.0667;if(s.char!=='none')return Math.min(10,Math.max(3,Math.ceil(d)))*0.112;return d<=5?0.35:0.70}
+function shotCost(s){const d=secs(s.text);if(s.type==='talk')return d*0.0667;return 0.15+(s.char==='ai'?0.15:0)+(d<=5?0.35:0.70)}
 function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
   W.shots.forEach((s,i)=>{tot+=shotCost(s);const c=document.createElement('div');c.className='shot';
     const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~$'+shotCost(s).toFixed(2);
@@ -665,10 +679,11 @@ function wavFrom(buf,s,e){const sr=buf.sampleRate,a=Math.floor(s*sr),b=Math.min(
 async function heygenClip(audioUrl){return heygenRender(audioUrl,'9:16')}
 const charCache={};
 async function brollClip(s,d){let char=s.char==='upload'?s.charUrl:null;
-  if(s.char==='ai'){const key=s.charDesc||'friendly young landscaper in green polo';char=charCache[key]||(charCache[key]=(await quick('fal-ai/flux/schnell',{prompt:'photorealistic front-facing portrait, natural light, plain background: '+key,image_size:'portrait_4_3'})).images[0].url)}
-  const neg='blur, distort, low quality, text, watermark, cartoon'+(W.style==='street'?', animation, cgi':'');
-  if(char){const r=await quick('fal-ai/kling-video/o1/reference-to-video',{prompt:'@Element1 '+s.prompt,elements:[{frontal_image_url:char,reference_image_urls:[]}],duration:String(Math.min(10,Math.max(3,Math.ceil(d)))),aspect_ratio:'9:16'});return r.video.url}
-  const r=await quick('fal-ai/kling-video/v2.5-turbo/pro/text-to-video',{prompt:s.prompt,duration:d<=5?'5':'10',aspect_ratio:'9:16',negative_prompt:neg});return r.video.url}
+  if(s.char==='ai'){const key=s.charDesc||'friendly young landscaper in green polo';char=charCache[key]||(charCache[key]=await realPhoto('candid real photo, front-facing, natural light, plain outdoor background: '+key+'. Natural skin texture, shot on iPhone 15 Pro.','3:4',[],'Making your character'))}
+  const refs=[...(char?[char]:[]),...((W.research&&W.research.refs)||[]).map(r=>r.url)];
+  const still=W.style==='neon'?s.prompt+'. 3D animated motion graphics, cinematic.':s.prompt+(char?' The person must look exactly like the person in the first reference image.':'');
+  const key=await realPhoto(still,'9:16',refs,'B-roll first frame');
+  const r=await quick('fal-ai/kling-video/v2.5-turbo/pro/image-to-video',{image_url:key,prompt:(s.motion||'natural real-time movement, subtle handheld camera')+'. Normal speed, no slow motion. Keep everything exactly as in the image.',duration:d<=5?'5':'10',negative_prompt:'slow motion, morphing, warping, cartoon'+(W.style==='street'?', cgi, animation':'')+', oversaturated'});return r.video.url}
 
 /* build */
 async function buildAd(){
@@ -740,7 +755,7 @@ async function assemble(AC,vbuf,musicUrl,words){
       const i=Math.max(0,W.shots.findIndex(s=>t>=s.a&&t<s.b));if(i!==cur){if(cur>=0)vids[cur].pause();cur=i;const v=vids[i];try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}}
       const s=W.shots[i],lt=t-s.a,v=vids[i];g.fillStyle='#000';g.fillRect(0,0,Wd,Ht);
       const whip=lt<.18&&i>0?(1-lt/.18)*Wd*.35:0;const z=s.type==='talk'?1.02+Math.min(.06,lt*.02):1.04+lt*.012;
-      if(whip){g.globalAlpha=.5;cover(v,z,whip*1.3);g.globalAlpha=.5;cover(v,z,whip*.6);g.globalAlpha=1}else cover(v,z,0);
+      if('filter' in g)g.filter='saturate(0.9) contrast(0.95) brightness(1.03)';if(whip){g.globalAlpha=.5;cover(v,z,whip*1.3);g.globalAlpha=.5;cover(v,z,whip*.6);g.globalAlpha=1}else cover(v,z,0);if('filter' in g)g.filter='none';
       if(W.style==='neon'){const gr=g.createRadialGradient(Wd/2,Ht/2,Ht*.3,Wd/2,Ht/2,Ht*.75);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000c');g.fillStyle=gr;g.fillRect(0,0,Wd,Ht)}
       hook(t);logo(t);cap(t);requestAnimationFrame(fr)};requestAnimationFrame(fr)})}
 
