@@ -602,7 +602,7 @@ function frameBlob(mark){const c=document.createElement('canvas');c.width=MW();c
   return new Promise(res=>c.toBlob(res,'image/jpeg',.9))}
 tap.addEventListener('click',async e=>{
   const k=rect();if(!k.vw)return;const x=(e.clientX-k.r.left-k.ox)/k.sc,y=(e.clientY-k.r.top-k.oy)/k.sc;if(x<0||y<0||x>k.vw||y>k.vh)return;
-  tap.hidden=true;maskOn=null;edge=null;sel={x:Math.round(x),y:Math.round(y)};ping(e.clientX-k.r.left,e.clientY-k.r.top);say('Finding what you tapped…');
+  tap.hidden=true;maskOn=null;edge=null;maskCv=null;maskBox=null;unzoom();sel={x:Math.round(x),y:Math.round(y)};ping(e.clientX-k.r.left,e.clientY-k.r.top);say('Finding what you tapped…');
   try{cfg();const [fu,mu]=await Promise.all([frameBlob().then(b=>fal.storage.upload(new File([b],'f.jpg',{type:'image/jpeg'}))),frameBlob(sel).then(b=>fal.storage.upload(new File([b],'m.jpg',{type:'image/jpeg'})))]);
     sel.frame=fu;
     const [seg,id]=await Promise.all([
@@ -611,23 +611,31 @@ tap.addEventListener('click',async e=>{
     sel.label=id.label;sel.kind=id.kind||'thing';sel.behind=id.behind||'';
     sel.mask=seg&&seg.masks&&seg.masks[0]?seg.masks[0].url:null;
     if(sel.mask)await loadMask(sel.mask);
-    drawOv();$('kindpill').textContent=sel.kind[0].toUpperCase()+sel.kind.slice(1);$('what').textContent='Is this the '+sel.label+'?';say('');view('confirm');drawOv()}
+    drawOv();$('kindpill').textContent=sel.kind[0].toUpperCase()+sel.kind.slice(1);$('what').textContent='Is this the '+sel.label+'?';say('');view('confirm');zoomTo();drawOv()}
   catch(err){clearOv();view('select');say(errText(err),1)}});
 function ping(px,py){tag.style.left=px+'px';tag.style.top=py+'px';tag.textContent='Scanning…';tag.style.display='block';sel.px=px;sel.py=py}
 
 /* outline */
-let edge=null;
+let edge=null,maskCv=null,maskBox=null,zoomed=false;
 function loadMask(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
   const d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height,on=new Uint8Array(W*H);let alpha=false;for(let i=3;i<d.length;i+=16)if(d[i]<128){alpha=true;break}
   for(let i=0;i<W*H;i++){const j=i*4;on[i]=alpha?d[j+3]>128:(d[j]+d[j+1]+d[j+2])>384}maskOn={on,W,H};
   const o=document.createElement('canvas');o.width=W;o.height=H;const og=o.getContext('2d'),od=og.createImageData(W,H);
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!on[i])continue;const j=i*4;const b=!on[i-1]||!on[i+1]||!on[i-W]||!on[i+W];
     if(b){od.data[j]=52;od.data[j+1]=255;od.data[j+2]=150;od.data[j+3]=255}else{od.data[j]=52;od.data[j+1]=216;od.data[j+2]=136;od.data[j+3]=70}}
-  og.putImageData(od,0,0);edge=o;res()};im.onerror=()=>{edge=null;res()};im.src=url})}
+  og.putImageData(od,0,0);edge=o;{let x0=W,y0=H,x1=-1,y1=-1;const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mg=mc.getContext('2d'),md=mg.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(on[i]){md.data[i*4+3]=255;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}mg.putImageData(md,0,0);maskCv=mc;maskBox=x1>=0?{x:x0/W,y:y0/H,w:(x1-x0+1)/W,h:(y1-y0+1)/H}:null}res()};im.onerror=()=>{edge=null;res()};im.src=url})}
 function drawOv(){const k=rect(),r=k.r;ov.width=r.width*devicePixelRatio;ov.height=r.height*devicePixelRatio;const g=ov.getContext('2d');g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);g.clearRect(0,0,r.width,r.height);
+  if(edge&&maskCv&&zoomed){g.fillStyle='#000a';g.fillRect(0,0,r.width,r.height);g.globalCompositeOperation='destination-out';g.drawImage(maskCv,k.ox,k.oy,k.vw*k.sc,k.vh*k.sc);g.globalCompositeOperation='source-over'}
   if(edge){g.shadowColor='#34d888';g.shadowBlur=12;g.drawImage(edge,k.ox,k.oy,k.vw*k.sc,k.vh*k.sc);g.drawImage(edge,k.ox,k.oy,k.vw*k.sc,k.vh*k.sc)}
   if(sel&&sel.label){tag.textContent=sel.label;tag.style.display='block'}}
-function clearOv(){const g=ov.getContext('2d');g.clearRect(0,0,ov.width,ov.height);tag.style.display='none';edge=edge&&sel?edge:null}
+function zoomTo(){const k=rect(),r=k.r;if(!k.vw)return;const b=maskBox||{x:sel.x/k.vw-.12,y:sel.y/k.vh-.12,w:.24,h:.24};
+  const sx=k.ox+b.x*k.vw*k.sc,sy=k.oy+b.y*k.vh*k.sc,sw=Math.max(8,b.w*k.vw*k.sc),sh=Math.max(8,b.h*k.vh*k.sc);
+  const z=Math.max(1,Math.min(3.5,.62*r.width/sw,.62*r.height/sh)),cx=sx+sw/2,cy=sy+sh/2;
+  const t='translate('+(r.width/2-cx*z)+'px,'+(r.height/2-cy*z)+'px) scale('+z+')';zoomed=true;
+  [vid,$('pic'),ov].forEach(el=>{el.style.transformOrigin='0 0';el.style.transition='transform .55s cubic-bezier(.2,.8,.2,1)';el.style.transform=t});
+  tag.style.left=(r.width/2)+'px';tag.style.top=Math.max(34,r.height/2-sh*z/2-6)+'px'}
+function unzoom(){if(!zoomed)return;zoomed=false;[vid,$('pic'),ov].forEach(el=>{el.style.transform=''})}
+function clearOv(){unzoom();const g=ov.getContext('2d');g.clearRect(0,0,ov.width,ov.height);tag.style.display='none';edge=edge&&sel?edge:null}
 window.addEventListener('resize',()=>{if(sel&&sel.label&&!$('tap').hidden===false)drawOv()});
 
 /* action */
