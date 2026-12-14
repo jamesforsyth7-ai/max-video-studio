@@ -87,6 +87,35 @@ button:not(.p):hover{border-color:#3a4a44;box-shadow:0 0 0 1px #e8bf6230}
 #busy.on #pct{background:linear-gradient(100deg,#fff,#fff3c9,#e8bf62,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
 #pfill{background:linear-gradient(90deg,#34d888,#7de8ff,#e8bf62)!important;box-shadow:0 0 18px #7de8ff80}
 
+
+.tt{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;background:#000}
+.ts{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.ts video,.ts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ts .shade{position:absolute;inset:0;background:linear-gradient(transparent 55%,#000c);pointer-events:none}
+.ts .meta{position:absolute;left:14px;right:84px;bottom:calc(env(safe-area-inset-bottom) + 96px);color:#fff}
+.ts .meta b{font-size:16px}.ts .meta p{margin:6px 0 0;font-size:15px;line-height:1.35;white-space:pre-wrap}
+.ts .rail{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 100px);display:grid;gap:16px;justify-items:center}
+.ts .rail button{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:#0008;border:1px solid #ffffff30;font-size:22px;color:#fff;backdrop-filter:blur(8px)}
+.ts .rail span{display:block;font-size:12px;font-weight:800;color:#fff;text-align:center;margin-top:3px}
+.ts .rail .liked{color:#ff4d6d;border-color:#ff4d6d}
+.ts .mk1{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);font-size:13px;min-height:34px;padding:0 12px;border-radius:999px}
+.tte{padding:calc(env(safe-area-inset-top) + 20px) 18px}
+.ovs{position:fixed;inset:0;z-index:46;background:#000b;display:none;align-items:flex-end;justify-content:center}.ovs.on{display:flex}
+.ovs>div{width:100%;max-width:720px;max-height:85vh;overflow-y:auto;background:var(--s1);border:1px solid var(--ln);border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+#shprev img,#shprev video{width:100%;max-height:38vh;object-fit:contain;border-radius:14px;background:#000;margin-bottom:10px}
+.cm{padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}.cm b{color:#9fd8c3}
+
+
+body.pgopen{overflow:hidden;height:100dvh}
+#callv{position:fixed;inset:0;z-index:75;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(60% 50% at 50% 40%,#0f3d2a,#05070a 70%)}
+#callv.on{display:flex}
+.orbw{width:220px;height:220px;display:grid;place-items:center}
+.orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c9,#34d888 35%,#0b4a5e 75%);box-shadow:0 0 60px #34d88880,0 0 120px #7de8ff40;animation:breathe 3s ease-in-out infinite}
+.orb.speak{animation:talk .45s ease-in-out infinite alternate}
+@keyframes breathe{50%{transform:scale(1.06)}}@keyframes talk{from{transform:scale(1)}to{transform:scale(1.18);box-shadow:0 0 90px #34d888c0,0 0 160px #7de8ff70}}
+.cst{font-family:Georgia,serif;font-size:24px;margin:0}.ctm{color:var(--dim);margin:0 0 16px}
+.endc{background:#d93a3a!important;border-color:#d93a3a!important;color:#fff!important}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px)}
 button{font:700 16px Manrope,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--ln);border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;transition:transform .12s}
@@ -371,12 +400,14 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <h2>Discover styles</h2><p class="sub">Tap a style to start with it. Live animated previews of each look.</p>
 <div class="styles" id="styles"></div></div></div>
 
-<div class="pg" id="pg-community"><div>
-<h2>Community</h2><p class="sub">What people are making. Share yours from any render.</p>
-<div class="feed" id="feed"></div><p id="feede" class="sub" hidden>Nothing shared yet — be the first. Open a render and tap "Share".</p></div></div>
+<div class="pg" id="pg-community" style="padding:0"><div class="tt" id="feed"></div><div id="feede" class="tte" hidden><h2>Community</h2><p class="sub">Nothing shared yet — be the first. Open a render and tap "Share".</p></div></div>
+<div id="callv"><div class="orbw"><div class="orb" id="orb"></div></div><p class="cst" id="cst">Connecting…</p><p class="ctm" id="ctm">0:00</p><div class="row" style="max-width:320px;margin:0 auto"><button id="cmute">Mute</button><button id="cend" class="endc">End call</button></div></div>
+<div id="shs" class="ovs"><div><p class="q">Share to Community</p><div id="shprev"></div><textarea id="shcap" rows="3" maxlength="300" placeholder="Write a caption… #lawncare #beforeandafter"></textarea><div class="row"><button class="p" id="shgo">Post</button><button id="shx" style="flex:0 0 auto">Cancel</button></div></div></div>
+<div id="cms" class="ovs"><div><p class="q" id="cmh">Comments</p><div id="cml"></div><div class="row"><input id="cmi" maxlength="500" placeholder="Add a comment…"><button class="p" id="cmgo" style="flex:0 0 auto">Send</button></div><div class="row"><button id="cmx">Close</button></div></div></div>
 
 <div class="pg" id="pg-dream"><div>
 <h2>Dream Designer</h2><p class="sub">Tell me what you're trying to win. I'll plan it and set up the right tool for you.</p>
+<button class="p" id="dcall" style="width:100%;margin-bottom:14px">📞 Call Dream</button>
 <div class="chat" id="chat"></div>
 <textarea id="dq" rows="2" placeholder="e.g. I need more lawn care leads in Douglasville this spring"></textarea>
 <div class="row"><button class="p" id="dsend">Send</button></div></div></div>
@@ -818,7 +849,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* renders sync */
 async function pullRenders(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const {data}=await sb.from('studio_renders').select('url,name,proj,created_at').order('created_at',{ascending:false}).limit(60);
   if(!data)return;const have=new Set(lib.map(r=>r.url));data.forEach(r=>{if(!have.has(r.url))lib.push({url:r.url,name:r.name,t:Date.parse(r.created_at),proj:r.proj,synced:1})});lib.sort((a,b)=>b.t-a.t);lib.forEach(r=>{if(data.find(d=>d.url===r.url))r.synced=1});S.set('dcs_lib',JSON.stringify(lib));drawLib0()}
-async function syncLib(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const todo=lib.filter(r=>!r.synced&&/supabase\.co/.test(r.url));if(!todo.length)return;
+async function syncLib(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const todo=lib.filter(r=>!r.synced);if(!todo.length)return;for(const r of todo){if(!/supabase\.co/.test(r.url)){try{await keep(r.url)}catch(e){}}}
   todo.forEach(r=>r.synced=1);S.set('dcs_lib',JSON.stringify(lib));await sb.from('studio_renders').insert(todo.map(r=>({user_id:session.user.id,url:r.url,name:r.name,proj:r.proj||null})))}
 const drawLib0=drawLib;drawLib=function(){drawLib0();syncLib()};
 /* stripe return */
@@ -826,7 +857,7 @@ if(location.hash==='#paid'){setTimeout(()=>{say('Payment received — credits ad
 if(location.hash==='#plans'){setTimeout(()=>openSheet('plans'),800);history.replaceState(null,'',location.pathname)}
 
 /* ===== PAGES: nav, discover, community, dream designer, connections, faq, personalization ===== */
-const pg=p=>{document.querySelectorAll('.pg').forEach(d=>d.classList.toggle('on',d.id==='pg-'+p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+const pg=p=>{document.body.classList.toggle('pgopen',p!=='create');document.querySelectorAll('.pg').forEach(d=>d.classList.toggle('on',d.id==='pg-'+p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   if(p==='community')loadFeed();if(p==='discover')startPreviews();else stopPreviews();if(p==='create')window.scrollTo({top:0})};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>pg(b.dataset.p));
 $('m_acct').onclick=()=>openSheet('account');
@@ -864,12 +895,36 @@ function anim(cv,s){const g=cv.getContext('2d');let t0=performance.now();const W
 function useStyle(s){pg('create');if(s.m==='ad'){wopen();W.style=s.st;$('w_style').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.x===s.st));$('w_sdesc').textContent=SDESC[s.st];return}
   const mb=$('mode').querySelector('[data-m="'+s.m+'"]');mb&&mb.click();view('create');$('prompt').value=s.p;$('prompt').focus();say(s.n+' style loaded — add your details, then Continue.')}
 /* community */
-async function loadFeed(){const {data}=await sb.from('studio_posts').select('id,url,kind,title,user_id').order('created_at',{ascending:false}).limit(40);const f=$('feed');f.innerHTML='';$('feede').hidden=!!(data&&data.length);
-  const {data:{session}}=await sb.auth.getSession();(data||[]).forEach(p=>{const c=document.createElement('div');c.className='post';let m;if(p.kind==='photo'){m=document.createElement('img');m.alt=''}else{m=document.createElement('video');m.muted=true;m.loop=true;m.playsInline=true;m.autoplay=true;m.preload='metadata'}m.src=p.url;
-    const d=document.createElement('div');const t=document.createElement('span');t.textContent=p.title||'Untitled';d.appendChild(t);if(session&&p.user_id===session.user.id){const x=document.createElement('button');x.textContent='Remove';x.style.cssText='min-height:28px;font-size:12px;padding:0 8px';x.onclick=async()=>{await sb.from('studio_posts').delete().eq('id',p.id);loadFeed()};d.appendChild(x)}c.append(m,d);f.appendChild(c)})}
+let feedObs=null;const myName=()=>((ME&&ME.email)||'creator').split('@')[0];
+async function loadFeed(){const {data}=await sb.from('studio_posts').select('id,url,kind,title,caption,author,likes,comments,user_id').order('created_at',{ascending:false}).limit(40);const f=$('feed');f.innerHTML='';
+  $('feede').hidden=!!(data&&data.length);f.hidden=!(data&&data.length);const {data:{session}}=await sb.auth.getSession();let mine=new Set();
+  if(session&&data&&data.length){const {data:lk}=await sb.from('studio_likes').select('post_id').eq('user_id',session.user.id).in('post_id',data.map(p=>p.id));(lk||[]).forEach(x=>mine.add(x.post_id))}
+  feedObs&&feedObs.disconnect();feedObs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.6});
+  (data||[]).forEach(p=>{const c=document.createElement('div');c.className='ts';let m;if(p.kind==='photo'){m=document.createElement('img');m.alt=''}else{m=document.createElement('video');m.muted=true;m.loop=true;m.playsInline=true;m.preload='metadata';m.onclick=()=>{m.muted=!m.muted}}m.src=p.url;
+    const sh=document.createElement('div');sh.className='shade';const meta=document.createElement('div');meta.className='meta';const nb=document.createElement('b');nb.textContent='@'+(p.author||'creator');const cp=document.createElement('p');cp.textContent=p.caption||p.title||'';meta.append(nb,cp);
+    const rail=document.createElement('div');rail.className='rail';const mkB=(ic,n,fnc)=>{const w=document.createElement('div');const b=document.createElement('button');b.textContent=ic;const sp=document.createElement('span');sp.textContent=n;b.onclick=fnc;w.append(b,sp);rail.appendChild(w);return[b,sp]};
+    let liked=mine.has(p.id),cnt=p.likes||0;const [lb,ls]=mkB('♥',cnt,async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return showAuth();liked=!liked;cnt+=liked?1:-1;lb.classList.toggle('liked',liked);ls.textContent=cnt;
+      if(liked)await sb.from('studio_likes').insert({post_id:p.id,user_id:session.user.id});else await sb.from('studio_likes').delete().eq('post_id',p.id).eq('user_id',session.user.id)});lb.classList.toggle('liked',liked);
+    const [,cs]=mkB('💬',p.comments||0,()=>openComments(p,cs));
+    mkB('↗','Share',async()=>{try{await navigator.clipboard.writeText(p.url);say('Link copied')}catch(e){}});
+    if(session&&p.user_id===session.user.id)mkB('🗑','',async()=>{await sb.from('studio_posts').delete().eq('id',p.id);loadFeed()});
+    const mk=document.createElement('button');mk.className='mk1 p';mk.textContent='✦ Make one like this';mk.onclick=()=>{pg('create');const mb=$('mode').querySelector('[data-m="'+(p.kind==='photo'?'photo':'scene')+'"]');mb&&mb.click();view('create');$('prompt').value='Something like: '+(p.caption||p.title||'');$('prompt').focus()};
+    c.append(m,sh,meta,rail,mk);f.appendChild(c);feedObs.observe(c)})}
+let cmPost=null,cmCount=null;
+async function openComments(p,countEl){cmPost=p;cmCount=countEl;$('cms').classList.add('on');$('cmh').textContent='Comments';const l=$('cml');l.innerHTML='<p class="sub">Loading…</p>';
+  const {data}=await sb.from('studio_comments').select('author,body,created_at').eq('post_id',p.id).order('created_at',{ascending:true}).limit(200);l.innerHTML='';if(!data||!data.length){l.innerHTML='<p class="sub">No comments yet. Start the conversation.</p>'}
+  (data||[]).forEach(c=>{const d=document.createElement('div');d.className='cm';const b=document.createElement('b');b.textContent='@'+(c.author||'creator')+' ';d.append(b,document.createTextNode(c.body));l.appendChild(d)})}
+$('cmgo').onclick=async()=>{const t=$('cmi').value.trim();if(!t||!cmPost)return;const {data:{session}}=await sb.auth.getSession();if(!session)return showAuth();$('cmi').value='';
+  const {error}=await sb.from('studio_comments').insert({post_id:cmPost.id,user_id:session.user.id,author:myName(),body:t});if(error)return say(error.message,1);if(cmCount)cmCount.textContent=(+cmCount.textContent||0)+1;openComments(cmPost,cmCount)};
+$('cmx').onclick=()=>$('cms').classList.remove('on');$('cms').onclick=e=>{if(e.target.id==='cms')$('cms').classList.remove('on')};
+async function keep(url){if(/supabase\.co/.test(url))return url;const b=await (await fetch(url)).blob();const nu=await fal.storage.upload(new File([b],'render.'+(b.type.includes('image')?'jpg':'mp4'),{type:b.type||'video/mp4'}));lib.forEach(r=>{if(r.url===url)r.url=nu});if(cur===url)cur=nu;S.set('dcs_lib',JSON.stringify(lib));return nu}
 const shb=document.createElement('button');shb.textContent='Share';shb.style.flex='0 0 auto';document.querySelector('[data-v="ready"] .row').appendChild(shb);
-shb.onclick=async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return showAuth();const it=lib.find(r=>r.url===cur);if(!/supabase\.co/.test(cur))return say('Only new renders can be shared.',1);
-  await sb.from('studio_posts').insert({user_id:session.user.id,url:cur,kind:isPic?'photo':'video',title:(it&&it.name||'').slice(0,60),style:it&&it.proj?it.proj.style:null});shb.textContent='Shared ✓';setTimeout(()=>shb.textContent='Share',2500)};
+shb.onclick=()=>{if(!ME)return showAuth();const pv=$('shprev');pv.innerHTML='';let el;if(isPic){el=document.createElement('img');el.alt=''}else{el=document.createElement('video');el.muted=true;el.autoplay=true;el.loop=true;el.playsInline=true}el.src=cur;pv.appendChild(el);
+  const it=lib.find(r=>r.url===cur);$('shcap').value=it&&it.name?it.name:'';$('shs').classList.add('on')};
+$('shx').onclick=()=>$('shs').classList.remove('on');
+$('shgo').onclick=async()=>{const b=$('shgo');b.textContent='Posting…';try{const {data:{session}}=await sb.auth.getSession();if(!session){showAuth();return}const url=await keep(cur);const it=lib.find(r=>r.url===url);
+  const {error}=await sb.from('studio_posts').insert({user_id:session.user.id,url,kind:isPic?'photo':'video',title:(it&&it.name||'').slice(0,60),caption:$('shcap').value.trim().slice(0,300),author:myName(),style:it&&it.proj?it.proj.style:null});if(error)throw error;
+  $('shs').classList.remove('on');say('Posted to Community ✓');pg('community')}catch(e){say(errText(e),1)}b.textContent='Post'};
 /* dream designer */
 const DREAM=`You are "Dream", the built-in creative director of Dream Chase AI Studio. You help the user win their real goal (more customers, more followers, more sales) with content. Tools in the studio: Ad Builder (full ad: goal, client, platform, Street Pitch or Neon Demo style, scored script, shot plan, voice, avatar, B-roll, music), Scene (text-to-video), Me talking (their HeyGen twin + cloned voice), Photo (ultra-real photo), Tap to fix (edit one object in a video/photo). Be warm, confident and brief (2-5 sentences). Ask at most one question at a time when something important is missing. When you know enough, recommend ONE next step and fill the action. Reply ONLY JSON: {"reply":"...","action":null | {"tool":"ad|scene|photo|avatar","prompt":"ready-to-use prompt or script","style":"street|neon","label":"short button text"}}`;
 let dhist=[];
@@ -1003,6 +1058,20 @@ $('lsend').onclick=async()=>{const q=$('lq').value.trim();if(!q)return;$('lq').v
     if(lh.length>=4&&!cb.querySelector('.cta')){const c=document.createElement('button');c.className='p cta';c.textContent='Start free — 25 credits';c.style.cssText='width:100%;margin-top:10px';c.onclick=signupFocus;cb.appendChild(c)}}catch(e){w.textContent='Try again in a moment.'}};
 const fq=mk('Questions','Straight answers.');FAQ.forEach(([q,a])=>{const d=document.createElement('details');const s=document.createElement('summary');s.textContent=q;const p=document.createElement('p');p.textContent=a;d.append(s,p);fq.appendChild(d)});A.querySelector('.ft').before(fq);
 })();
+
+
+/* ===== Dream voice call ===== */
+let conv=null,ctT=null;
+$('dcall').onclick=async()=>{if(!ME)return showAuth();$('callv').classList.add('on');$('cst').textContent='Connecting…';$('ctm').textContent='0:00';
+  try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({action:'call'})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'Call failed');await navigator.mediaDevices.getUserMedia({audio:true});
+    const {Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@0/+esm');
+    conv=await Conversation.startSession({signedUrl:j.signed_url,onConnect:()=>{$('cst').textContent='Dream is listening';const t0=Date.now();ctT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('ctm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
+      onModeChange:m=>{const sp=m.mode==='speaking';$('orb').classList.toggle('speak',sp);$('cst').textContent=sp?'Dream is talking':'Dream is listening'},onDisconnect:endCall,onError:e=>{$('cst').textContent='Call error'}});refreshMe()}
+  catch(e){$('cst').textContent=e.message;setTimeout(()=>{if(!conv)$('callv').classList.remove('on')},3500)}};
+async function endCall(){clearInterval(ctT);try{conv&&await conv.endSession()}catch(e){}conv=null;$('orb').classList.remove('speak');$('callv').classList.remove('on')}
+$('cend').onclick=endCall;
+let muted=false;$('cmute').onclick=()=>{muted=!muted;try{conv&&conv.setMicMuted(muted)}catch(e){}$('cmute').textContent=muted?'Unmute':'Mute'};
 
 drawLib();view('create');
 
