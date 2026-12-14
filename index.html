@@ -267,6 +267,7 @@ body.rendering #pbar{width:280px}
 <div data-v="action">
 <p class="q">What do you want to do with the <span id="an"></span>?</p>
 <div class="chips" id="act"><button data-a="remove">Remove</button><button data-a="change">Change</button><button data-a="replace">Replace</button><button data-a="enhance">Enhance</button></div>
+<div id="faceopts" hidden style="margin-top:10px"><p class="stp" style="margin:0 0 6px">Swap the face:</p><div class="row" style="margin-top:0"><button class="p" id="fs_me">🙋 Put my face</button><button id="fs_other">👤 Someone else's face</button></div></div>
 <textarea id="instr" rows="2" style="margin-top:10px" hidden></textarea>
 <div class="row"><button class="p" id="go">Continue</button><button id="back" style="flex:0 0 auto">Back</button></div>
 </div>
@@ -648,7 +649,7 @@ function clearOv(){unzoom();const g=ov.getContext('2d');g.clearRect(0,0,ov.width
 window.addEventListener('resize',()=>{if(sel&&sel.label&&!$('tap').hidden===false)drawOv()});
 
 /* action */
-$('yes').onclick=()=>{$('an').textContent=sel.label;act=null;$('act').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('instr').hidden=true;$('instr').value='';flow={type:'edit'};view('action');drawOv()};
+$('yes').onclick=()=>{$('an').textContent=sel.label;$('faceopts').hidden=!(sel.kind==='person'||/face|head|man|woman|person|guy|girl|boy/i.test(sel.label));act=null;$('act').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('instr').hidden=true;$('instr').value='';flow={type:'edit'};view('action');drawOv()};
 $('back').onclick=()=>{view('confirm');drawOv()};
 chips($('act'),'a',a=>{act=a;const t=$('instr');t.hidden=a==='remove';t.placeholder={change:'How should it change? e.g. make it a green Lawn to the Max polo',replace:'Replace it with… e.g. a red wheelbarrow full of mulch',enhance:'What to improve? e.g. sharper, more realistic, richer color'}[a]||''});
 $('go').onclick=()=>{if(!act)return say('Pick Remove, Change, Replace or Enhance.',1);const ins=$('instr').value.trim();
@@ -662,11 +663,11 @@ async function maskFile(){if(!maskOn)throw new Error("Couldn't isolate that — 
 async function renderPhoto(){const mask=await maskFile();
   const prompt=flow.act==='remove'?(sel.behind||'the natural background continuing seamlessly')+', same lighting, photoreal, nothing there':(flow.final||flow.req)+'. Photoreal, matching the lighting, perspective, shadows and grain of the rest of the photo.';
   const d=await run('fal-ai/flux-pro/v1/fill',{image_url:cur,mask_url:mask,prompt,output_format:'jpeg'},(flow.act==='remove'?'Removing the ':'Fixing the ')+sel.label,25);
-  save(d.images[0].url,flow.act+' '+sel.label,'photo');say('Done. Only the '+sel.label+' changed.')}
+  const lb=sel.label;save(d.images[0].url,flow.act+' '+lb,'photo');say('Done. Only the '+lb+' changed.')}
 async function render(){if(isPic){try{await renderPhoto()}catch(e){view('final');drawOv();say(errText(e),1)}return}try{let d;
   if(flow.act==='remove')d=await run('fal-ai/void-video-inpainting',{video_url:cur,mask_prompt:'the '+sel.label,prompt:sel.behind||'natural background continuing seamlessly, same lighting'},'Removing the '+sel.label,60);
   else d=await run('fal-ai/wan-vace-apps/video-edit',{video_url:cur,prompt:flow.final+' Keep every other person, object, the background, camera motion and lighting exactly the same. Photorealistic, natural skin texture, no smoothing.',video_type:sel.kind==='person'?'human':'auto',resolution:'720p'},(flow.act[0].toUpperCase()+flow.act.slice(1))+' the '+sel.label,100);
-  save(d.video.url,flow.act+' '+sel.label);say('Done. Only the '+sel.label+' was touched.')}
+  const lb=sel.label;save(d.video.url,flow.act+' '+lb);say('Done. Only the '+lb+' was touched.')}
   catch(e){view('final');drawOv();say(errText(e),1)}}
 
 /* ===== AD BUILDER ===== */
@@ -1173,6 +1174,15 @@ $('whogo').onclick=()=>{const u=faceTmp.otherface.filter(Boolean);if(u.length<3)
 {const _sv=$('sheet').onclick;$('sheet').onclick=e=>{if(e.target.id==='sheet'&&whoRes){const r=whoRes;whoRes=null;r(null)}_sv&&_sv(e)}}
 {const _os2=openSheet;openSheet=function(v){_os2(v);if(v==='avatar')drawFaceGrid('myface',FACE)}}
 sb.auth.onAuthStateChange((ev,session)=>{if(session)setTimeout(loadFace,300);else FACE=[]});
+
+/* face swap on photos: uses the saved face (or someone else's 3 photos) as identity reference */
+function nearAspect(){const r=MW()/MH(),A=[['21:9',21/9],['16:9',16/9],['3:2',1.5],['4:3',4/3],['5:4',1.25],['1:1',1],['4:5',.8],['3:4',.75],['2:3',2/3],['9:16',9/16]];return A.reduce((b,a)=>Math.abs(a[1]-r)<Math.abs(b[1]-r)?a:b)[0]}
+async function faceSwap(refs,whoTxt){if(!isPic)return say('Face swap works on photos right now. For a video, make the photo with your face first, then turn it into a scene.',1);
+  const lb=sel.label;try{cfg();const src=await keep(cur);
+  const d=await run('fal-ai/nano-banana-pro/edit',{prompt:'Edit the FIRST image only. Replace the face of the person ('+lb+') with the face of '+whoTxt+' shown in the other reference images (front and side views). Match their exact identity: face shape, skin tone, eyes, nose, mouth, hairline, facial hair and age, 100% true to life, no beautifying or smoothing. Keep everything else in the first image exactly the same: head angle, expression, pose, body, hands, clothes, accessories, lighting, shadows, background, framing and photo grain.',image_urls:[src,...refs.slice(0,3)],aspect_ratio:nearAspect(),output_format:'jpeg'},'Swapping the face',40);
+  save(d.images[0].url,'Face swap: '+lb,'photo');say('Done. Face swapped, everything else kept the same.')}catch(e){view('action');drawOv();say(errText(e),1)}}
+$('fs_me').onclick=()=>{if(FACE.length<3){openSheet('avatar');return say('Add your 3 face photos first, then tap Put my face again.',1)}faceSwap(FACE,'the user')};
+$('fs_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return say('Pick Me or Someone else to swap a face.',1);faceSwap(w.refs,w.kind==='me'?'the user':'this person')};
 </script>
 </body>
 </html>
