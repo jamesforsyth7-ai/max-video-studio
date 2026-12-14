@@ -10,6 +10,31 @@
 :root{color-scheme:dark;--bg:#060807;--s1:#0f1311;--s2:#171c19;--ln:#232a26;--ink:#f3f6f4;--dim:#8a958f;--acc:#34d888;--acc2:#0d3a24;--err:#ff6b5e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:radial-gradient(140% 50% at 50% -8%,#0f3322 0,var(--bg) 55%) fixed;color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+#sheet>div{max-height:90vh;overflow-y:auto}
+header .logo{background:linear-gradient(90deg,#fff,#b9ffe0 55%,#7de8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+body button.p{background:linear-gradient(120deg,#34d888,#22c7e8);border:0;color:#03140b}
+.logo{background:linear-gradient(90deg,#fff,#b9ffe0 55%,#7de8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cred{min-height:38px;border-radius:999px;padding:0 14px;font-size:14px;background:linear-gradient(120deg,#0d3a24,#0b2f3a);border:1px solid #2b6b55;color:#bfffe3}
+.sv{display:none}.sv.on{display:block}
+.bal{display:flex;gap:10px;margin-bottom:14px}.bal>div{flex:1;background:linear-gradient(140deg,#123b2b,#0d2a36);border:1px solid #23574a;border-radius:16px;padding:12px}
+.bal small{display:block;font-size:12px;color:#9fd8c3}.bal b{font-size:26px;letter-spacing:-.02em}
+.menu{display:grid;gap:8px}.menu button{text-align:left}
+.plan{border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:10px;background:var(--s2)}
+.plan.hot{border-color:#34d888;background:linear-gradient(160deg,#10301f,#0f2530)}
+.plan h4{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:baseline}.plan h4 b{font-size:22px}
+.plan p{margin:4px 0 10px;color:var(--dim);font-size:14px}.plan button{width:100%}
+.stp{font-size:14px;color:#cfd8d3}.stp a{color:#7de8ff}ol.stp{padding-left:20px}
+.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:12px 0}.ck input{width:20px;height:20px}
+.av{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.av button{flex:none;display:grid;gap:4px;padding:6px;min-height:0;width:96px}.av img{width:84px;height:112px;object-fit:cover;border-radius:10px}.av button.on{border-color:var(--acc)}
+#auth{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(80% 60% at 20% 10%,#0f5a3a 0,transparent 60%),radial-gradient(70% 60% at 90% 90%,#0b4a5e 0,transparent 60%),#05070a}
+#auth.on{display:flex}
+#auth .box{width:100%;max-width:400px}
+#auth h1{font-size:40px;line-height:1.02;letter-spacing:-.04em;margin:0 0 8px}
+#auth h1 span{background:linear-gradient(90deg,#34d888,#7de8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#auth p{color:#a9b6b0;margin:0 0 18px}#auth input{margin-bottom:10px}
+#auth .sw{background:none;border:0;color:#7de8ff;font-size:14px;min-height:36px;padding:0}
+#aerr{color:var(--err);font-size:14px;min-height:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px)}
 button{font:700 16px Manrope,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--ln);border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;transition:transform .12s}
@@ -32,6 +57,7 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 </style>
 <header>
 <div class="logo">Dream Chase<small>AI Studio</small></div>
+<button id="cred" hidden>– credits</button>
 <button class="ib" id="dlb" aria-label="Download video" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>
 <button class="ib" id="setb" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
@@ -91,7 +117,7 @@ body.rendering #pbar{width:280px}
 <div class="chips" id="mode" style="margin-bottom:10px"><button data-m="scene" class="on">Scene</button><button data-m="avatar">Me talking</button></div>
 <div id="avf" hidden>
 <div class="chips" id="goal" style="margin-bottom:8px"><button data-g="local" class="on">Local service ad</button><button data-g="online">Online · Dream Chase</button></div>
-<div class="chips" id="look"><button data-l="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-l="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div>
+<div class="chips" id="look" hidden><button data-l="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-l="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div>
 <div class="chips" id="fmt" style="margin-top:8px"><button data-f="9:16" class="on">Vertical 9:16</button><button data-f="16:9">Wide 16:9</button></div>
 <p style="margin:8px 0 0;font-size:13px;color:var(--dim)">Face: your HeyGen twin · Voice: your ElevenLabs clone</p>
 </div>
@@ -162,15 +188,23 @@ body.rendering #pbar{width:280px}
 #sheet small{color:var(--dim);font-size:13px;display:block;margin-top:6px}
 </style>
 <div id="sheet"><div>
-<p class="q">Settings</p>
-<label for="key">fal.ai key</label><input id="key" type="password" autocomplete="off" placeholder="Paste key">
-<small>Saved only on this device.</small>
-<label for="hk">HeyGen API key</label><input id="hk" type="password" autocomplete="off" placeholder="HeyGen → Settings → API">
-<label for="ek">ElevenLabs API key</label><input id="ek" type="password" autocomplete="off" placeholder="Only if using your ElevenLabs voice">
-<label for="ev">ElevenLabs voice ID</label><input id="ev" placeholder="Your cloned voice ID">
-<label for="mf">Fast model</label><input id="mf" value="lightricks/ltx-2.5/text-to-video/fast">
-<label for="mp">Premium model</label><input id="mp" value="fal-ai/kling-video/v2.6/pro/text-to-video">
-<div class="row"><button class="p" id="save">Done</button></div>
+<div class="sv" data-s="account"><p class="q">Account</p><p id="a_email" style="color:var(--dim);margin:-4px 0 12px"></p>
+<div class="bal"><div><small>Credits</small><b id="a_cred">–</b></div><div><small>Plan</small><b id="a_plan">Free</b></div></div>
+<div class="menu"><button data-go="plans">✦ Plans & credits</button><button data-go="avatar">👤 My avatar (HeyGen)</button><button data-go="voice">🎙 My voice</button><button id="a_bill">Manage billing</button><button id="a_out">Log out</button></div></div>
+<div class="sv" data-s="plans"><p class="q">Pick your plan</p><div id="plans"></div><p style="font-size:13px;color:var(--dim)">Cancel anytime. Credits refill every month. Failed renders are refunded automatically.</p></div>
+<div class="sv" data-s="avatar"><p class="q">Link HeyGen</p>
+<p class="stp">Your avatar is made and rendered by your own HeyGen account, so it looks exactly like you.</p>
+<ol class="stp"><li>Open <a href="https://app.heygen.com" target="_blank" rel="noopener">HeyGen</a> and create your Digital Twin (record about 15 seconds of you talking).</li><li>Go to <b>Developer</b> → copy your <b>API key</b> and add API credits.</li><li>Paste it here.</li></ol>
+<input id="hg_key" type="password" autocomplete="off" placeholder="Paste HeyGen API key"><div class="row"><button class="p" id="hg_link">Link HeyGen</button></div>
+<div id="hg_list"></div><label for="hg_av">Or paste your avatar ID</label><input id="hg_av" placeholder="Avatar / look ID"><div class="row"><button id="hg_save">Use this avatar</button></div></div>
+<div class="sv" data-s="voice"><p class="q">Clone your voice</p>
+<p class="stp">Read this out loud for about 60 seconds in a quiet room, at the energy you want in your ads:</p>
+<div class="final" style="font-size:14px">Hey, what's up — this is me, and this is how I really talk. When I'm pitching a customer I keep it real, I keep it simple, and I tell them exactly what they're getting. I show up on time, I do the job right, and I don't leave until it looks perfect. If you've been putting something off, that's what I'm here for. Let's get it handled this week. Hit the link, and let's make it happen.</div>
+<label class="ck"><input type="checkbox" id="v_ok"> This is my own voice and I agree to have it cloned.</label>
+<div class="row"><button class="p" id="v_rec">● Start recording</button></div><p id="v_t" style="font-size:14px;color:var(--dim)"></p>
+<label for="v_id">Already have an ElevenLabs voice? Paste its voice ID</label><input id="v_id" placeholder="Voice ID"><div class="row"><button id="v_save">Use this voice</button></div></div>
+<div class="row"><button id="save">Close</button></div>
+<div hidden><input id="key"><input id="hk"><input id="ek"><input id="ev"><input id="mf" value="lightricks/ltx-2.5/text-to-video/fast"><input id="mp" value="fal-ai/kling-video/v2.6/pro/text-to-video"></div>
 </div></div>
 
 <style>
@@ -216,7 +250,7 @@ body.rendering #pbar{width:280px}
 <div class="wp" data-p="style"><p class="q">Editing style</p>
 <div class="chips" id="w_style"><button data-x="street" class="on">Street Pitch</button><button data-x="neon">Neon Demo</button></div>
 <p class="note" id="w_sdesc" style="font-size:13px;color:var(--dim)"></p>
-<div id="w_twin"><label>Your twin</label><div class="chips" id="w_look"><button data-x="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-x="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div></div>
+<div id="w_twin" hidden><label>Your twin</label><div class="chips" id="w_look"><button data-x="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-x="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div></div>
 <label>Length</label><div class="chips" id="w_len"><button data-x="15">15s</button><button data-x="30" class="on">30s</button><button data-x="60">60s</button></div></div>
 
 <div class="wp" data-p="script"><p class="q">Your script</p>
@@ -236,12 +270,32 @@ body.rendering #pbar{width:280px}
 <div id="wf"><button id="wback">Back</button><button class="p" id="wnext">Next</button></div>
 </div>
 
+<div id="auth"><div class="box">
+<h1>Dream Chase<br><span>AI Studio</span></h1>
+<p>Hyper-real ads, avatars and photos. Tap anything to fix it.</p>
+<input id="au_e" type="email" autocomplete="email" placeholder="Email">
+<input id="au_p" type="password" autocomplete="current-password" placeholder="Password">
+<div id="aerr"></div>
+<div class="row" style="margin-top:4px"><button class="p" id="au_in">Log in</button><button id="au_up">Create account</button></div>
+<div class="row"><button class="sw" id="au_fg">Forgot password?</button></div>
+<p style="font-size:12px;margin-top:14px">25 free credits when you sign up. You stay logged in on this device until you log out.</p>
+</div></div>
 </main>
 
 <script type="module">
-import { fal } from "https://cdn.jsdelivr.net/npm/@fal-ai/client@1/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 {
 const $=id=>document.getElementById(id);
+const SB_URL='https://xkpialjsopitseizykjj.supabase.co',SB_KEY='sb_publishable_88GLZIk-9Ms0aYlTLDE8YA_zIdVUlrw';
+const sb=createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'dcs_auth'}});
+let ME=null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fn(action,body={}){const {data:{session}}=await sb.auth.getSession();if(!session){showAuth();throw new Error('Please log in.')}
+  const r=await fetch(SB_URL+'/functions/v1/studio',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({action,...body})});
+  const j=await r.json().catch(()=>({error:'Server error'}));if(!r.ok){const e=new Error(j.error||'Something went wrong');e.code=j.code;if(j.code==='credits')setTimeout(()=>openSheet('plans'),300);if(j.code==='heygen')setTimeout(()=>openSheet('avatar'),300);if(j.code==='voice')setTimeout(()=>openSheet('voice'),300);throw e}return j}
+const fal={config(){},storage:{async upload(f){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Please log in.');
+    const p=session.user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+(f.name||'file').replace(/[^\w.]/g,'');const {error}=await sb.storage.from('studio').upload(p,f,{contentType:f.type||undefined});if(error)throw error;return sb.storage.from('studio').getPublicUrl(p).data.publicUrl}},
+  async subscribe(model,o={}){const s=await fn('fal_submit',{model,input:o.input});refreshMe();for(let i=0;i<600;i++){await sleep(3000);const st=await fn('fal_status',{request_id:s.request_id});o.onQueueUpdate&&o.onQueueUpdate({status:st.status});
+    if(st.status==='COMPLETED')return{data:st.data};if(st.status==='FAILED'){refreshMe();throw new Error(st.error||'Generation failed. Credits refunded.')}}throw new Error('Timed out')}};
 const vid=$('vid'),ov=$('ov'),tap=$('tap'),tag=$('tag'),msg=$('msg');
 const S={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 ['key','mf','mp','hk','ek','ev'].forEach(k=>{const v=S.get('dcs_'+k)||S.get('mvs_'+k);if(v)$(k).value=v});
@@ -254,7 +308,7 @@ const say=(t,e)=>{msg.textContent=t||'';msg.className=e?'e':''};
 const view=v=>{document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
 const chips=(box,attr,cb)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr])});
 const errText=e=>{const d=e&&e.body&&e.body.detail;return d?(typeof d==='string'?d:(Array.isArray(d)?d.map(x=>x.msg||JSON.stringify(x)).join('; '):JSON.stringify(d))):(e&&e.message)||String(e)};
-function cfg(){const k=$('key').value.trim();if(!k){$('sheet').classList.add('on');throw new Error('Add your fal.ai key first (Settings).')}fal.config({credentials:k})}
+function cfg(){if(!ME){showAuth();throw new Error('Please log in.')}}
 
 /* progress */
 function prog(on,label,est){const b=$('busy');clearInterval(tick);document.body.classList.toggle('rendering',!!on);if(!on){b.classList.remove('on');window.scrollTo({top:0});return}
@@ -268,14 +322,10 @@ async function run(model,input,label,est){cfg();prog(true,label,est);
   try{const r=await fal.subscribe(model,{input,onQueueUpdate:u=>{if(u.status!=='IN_QUEUE')prog.set('run')}});prog.done();await new Promise(r=>setTimeout(r,700));return r.data}
   finally{prog(false)}}
 async function quick(model,input){cfg();return (await fal.subscribe(model,{input})).data}
-const LLMS=['anthropic/claude-haiku-5.5','google/gemini-omni-1.2-flash','google/gemini-4-hydrogen'];
-async function llm(prompt,system,images){let d,last;const list=[S.get('dcs_llm'),...LLMS].filter(Boolean);
-  for(const m of list){try{d=await quick('openrouter/router/vision',{model:m,prompt,system_prompt:system,image_urls:images||[],temperature:.4});S.set('dcs_llm',m);break}catch(e){last=e;if(S.get('dcs_llm')===m)S.set('dcs_llm','')}}
-  if(!d)throw last;
-  const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
+async function llm(prompt,system,images){const d=await fn('llm',{prompt,system,images:images||[]});const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
 
 /* settings */
-$('setb').onclick=()=>$('sheet').classList.add('on');
+$('setb').onclick=()=>openSheet('account');
 $('save').onclick=()=>{['key','mf','mp','hk','ek','ev'].forEach(k=>S.set('dcs_'+k,$(k).value.trim()));$('sheet').classList.remove('on')};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('save').click()};
 
@@ -283,7 +333,7 @@ $('sheet').onclick=e=>{if(e.target.id==='sheet')$('save').click()};
 var load=function(url){cur=url;vid.src=url;vid.hidden=false;$('empty').hidden=true;$('ctr').hidden=false;$('dlb').hidden=false;sel=null;view('ready');drawLib();
   vid.onloadedmetadata=()=>{if(vid.videoWidth)$('stage').style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight}}
 function save(url,name){lib.unshift({url,name,t:Date.now()});lib=lib.slice(0,60);S.set('dcs_lib',JSON.stringify(lib));load(url)}
-function drawLib(){$('libe').hidden=lib.length>0;$('lib').innerHTML='';lib.forEach(r=>{const c=document.createElement('div');c.className='card'+(r.url===cur?' on':'');
+var drawLib=function(){$('libe').hidden=lib.length>0;$('lib').innerHTML='';lib.forEach(r=>{const c=document.createElement('div');c.className='card'+(r.url===cur?' on':'');
   const v=document.createElement('video');v.src=r.url+'#t=0.1';v.muted=true;v.playsInline=true;v.preload='metadata';
   const f=document.createElement('div');const s=document.createElement('span');s.textContent=r.name;const d=document.createElement('button');d.textContent='↓';d.setAttribute('aria-label','Download');
   d.onclick=e=>{e.stopPropagation();dl(r.url)};f.append(s,d);c.append(v,f);c.onclick=()=>{load(r.url);window.scrollTo({top:0,behavior:'smooth'})};$('lib').appendChild(c)})}
@@ -317,25 +367,12 @@ let goal='local';chips($('goal'),'g',g=>goal=g);chips($('look'),'l',l=>look=l);c
 const AVDIR=`You write spoken scripts for James Forsyth, a 20-year-old Georgia business owner (Lawn to the Max landscaping, Dream Chase OS app). His style: confident, direct, real, a little hype, "be different" energy, plain words, short punchy sentences, no corporate talk. If the user gave a full script, keep his exact words and only fix obvious typos. If they gave an idea, write a natural spoken script, 30 seconds (about 75 words) unless they say otherwise.
 GOAL is given in the request. If GOAL=local (local service ad, Lawn to the Max or any real-world service): follow this structure, compressed to fit the length: hook naming the city + "homeowners, if you keep putting off [chore]..."; quick chain of what goes wrong if ignored; "what if you never had to do it again?"; "Hi, I'm James with Lawn to the Max"; a named system/process in 1-2 steps; guarantee + speed ("done in one day"); a limited-time % off offer (never military/first responder discounts); CTA "click the link below, free quote within 10 minutes"; close "let's take [chore] off your to-do list for good."
 If GOAL=online (internet, apps, Dream Chase OS, online business): scroll-stopping first line (a warning, a bold result, or a curiosity gap), fast punchy creator delivery, show-don't-tell lines that match on-screen app moments, one clear CTA. Ask ONE short question with 2-4 tap options only if something essential is unclear (goal, audience, call to action); max 2 questions. Reply ONLY JSON: {"ready":bool,"question":"","options":[""],"final":"the exact words to speak, nothing else","summary":"the exact words to speak"}`;
-async function avatarRender(text){
-  const hk=$('hk').value.trim();if(!hk){$('sheet').classList.add('on');throw new Error('Add your HeyGen API key in Settings.')}
-  prog(true,'Rendering you',240);prog.set('run');
-  try{let voice={script:text,voice_id:HV[look]};
-    if(vsrc==='eleven'){const ek=$('ek').value.trim(),ev=$('ev').value.trim();if(!ek||!ev)throw new Error('Add your ElevenLabs key and voice ID in Settings.');
-      const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ev)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':ek,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.9,style:.25,use_speaker_boost:true}})});
-      if(!r.ok)throw new Error('ElevenLabs: '+(await r.text()).slice(0,200));cfg();const au=await fal.storage.upload(new File([await r.blob()],'voice.mp3',{type:'audio/mpeg'}));voice={audio_url:au}}
-        let g,gj;for(const eng of ['heygen-avatar-6','avatar_v']){
-      g=await fetch('https://api.heygen.com/v3/videos',{method:'POST',headers:{'x-api-key':hk,'content-type':'application/json'},body:JSON.stringify({type:'avatar',avatar_id:look,...voice,aspect_ratio:fmt,resolution:'1080p',engine:{type:eng},title:'Dream Chase Studio'})});
-      gj=await g.json();if(g.ok&&!gj.error)break;const c=JSON.stringify(gj.error||gj);if(/credit/i.test(c))break}
-    if(!g.ok||gj.error)throw new Error('HeyGen: '+JSON.stringify(gj.error||gj).slice(0,200));
-    const id=gj.data.video_id;let url=null;
-    for(let i=0;i<180&&!url;i++){await new Promise(r=>setTimeout(r,5000));
-      const st=await (await fetch('https://api.heygen.com/v3/videos/'+encodeURIComponent(id),{headers:{'x-api-key':hk}})).json();const d=st.data||{};
-      if(d.status==='completed')url=d.video_url;else if(d.status==='failed')throw new Error('HeyGen: '+JSON.stringify(d.error||'render failed').slice(0,200))}
-    if(!url)throw new Error('HeyGen is taking too long. Check your HeyGen account for the video.');
-    try{cfg();const b=await (await fetch(url)).blob();url=await fal.storage.upload(new File([b],'avatar.mp4',{type:'video/mp4'}))}catch(e){}
-    prog.done();await new Promise(r=>setTimeout(r,700));return url}
-  finally{prog(false)}}
+async function ttsUpload(text){const j=await fn('tts',{text});const bytes=Uint8Array.from(atob(j.audio_base64),c=>c.charCodeAt(0));const vb=new Blob([bytes],{type:'audio/mpeg'});const url=await fal.storage.upload(new File([vb],'voice.mp3',{type:'audio/mpeg'}));refreshMe();return{url,blob:vb,align:j.alignment||j.normalized_alignment}}
+async function heygenRender(audioUrl,aspect){const {id}=await fn('heygen_create',{audio_url:audioUrl,aspect_ratio:aspect||'9:16'});
+  for(let i=0;i<240;i++){await sleep(5000);const d=await fn('heygen_status',{id});if(d.status==='completed'&&d.video_url){try{const b=await (await fetch(d.video_url)).blob();return await fal.storage.upload(new File([b],'talk.mp4',{type:'video/mp4'}))}catch(e){return d.video_url}}if(d.status==='failed')throw new Error('HeyGen render failed')}
+  throw new Error('HeyGen is taking too long. Check your HeyGen account.')}
+async function avatarRender(text){prog(true,'Rendering you',240);prog.set('run');
+  try{const v=await ttsUpload(text);const url=await heygenRender(v.url,fmt);prog.done();await sleep(700);return url}finally{prog(false)}}
 $('gen').onclick=()=>{const p=$('prompt').value.trim();if(!p)return say(mode==='avatar'?'Type what you want to say.':'Tell me what you want to see.',1);flow={type:mode==='avatar'?'avatar':'create',req:p};hist=[];step()};
 $('fingo').onclick=async()=>{if(flow.type==='avatar'){try{const u=await avatarRender(flow.final);save(u,'Me: '+flow.final.slice(0,34))}catch(e){view('final');say(errText(e),1)}return}
   if(flow.type==='create'){const m=tier==='pro'?$('mp').value.trim():$('mf').value.trim();
@@ -481,12 +518,7 @@ function bpDraw(){if(!BP)return;const T=Object.values(BP.tasks);if(!T.length)ret
 function wavFrom(buf,s,e){const sr=buf.sampleRate,a=Math.floor(s*sr),b=Math.min(buf.length,Math.ceil(e*sr)),n=b-a,ch=buf.getChannelData(0),o=new DataView(new ArrayBuffer(44+n*2));
   const w=(p,str)=>{for(let i=0;i<str.length;i++)o.setUint8(p+i,str.charCodeAt(i))};w(0,'RIFF');o.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,n*2,true);
   for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,ch[a+i]));o.setInt16(44+i*2,v<0?v*32768:v*32767,true)}return new Blob([o],{type:'audio/wav'})}
-async function heygenClip(audioUrl){const hk=$('hk').value.trim();if(!hk)throw new Error('Add your HeyGen API key in Settings.');let g,gj;
-  for(const eng of ['heygen-avatar-6','avatar_v']){g=await fetch('https://api.heygen.com/v3/videos',{method:'POST',headers:{'x-api-key':hk,'content-type':'application/json'},body:JSON.stringify({type:'avatar',avatar_id:W.look,audio_url:audioUrl,aspect_ratio:'9:16',resolution:'1080p',engine:{type:eng},title:'Dream Chase Studio'})});gj=await g.json();if(g.ok&&!gj.error)break;if(/credit/i.test(JSON.stringify(gj)))break}
-  if(!g.ok||gj.error)throw new Error('HeyGen: '+JSON.stringify(gj.error||gj).slice(0,160));const id=gj.data.video_id;
-  for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,5000));const d=((await (await fetch('https://api.heygen.com/v3/videos/'+id,{headers:{'x-api-key':hk}})).json()).data)||{};
-    if(d.status==='completed'){const b=await (await fetch(d.video_url)).blob();return fal.storage.upload(new File([b],'talk.mp4',{type:'video/mp4'}))}if(d.status==='failed')throw new Error('HeyGen render failed')}
-  throw new Error('HeyGen timed out')}
+async function heygenClip(audioUrl){return heygenRender(audioUrl,'9:16')}
 const charCache={};
 async function brollClip(s,d){let char=s.char==='upload'?s.charUrl:null;
   if(s.char==='ai'){const key=s.charDesc||'friendly young landscaper in green polo';char=charCache[key]||(charCache[key]=(await quick('fal-ai/flux/schnell',{prompt:'photorealistic front-facing portrait, natural light, plain background: '+key,image_size:'portrait_4_3'})).images[0].url)}
@@ -496,7 +528,6 @@ async function brollClip(s,d){let char=s.char==='upload'?s.charUrl:null;
 
 /* build */
 async function buildAd(){
-  const ek=$('ek').value.trim(),ev=$('ev').value.trim();if(!ek||!ev)return alertw('Add your ElevenLabs key and voice ID in Settings.');
   try{cfg()}catch(e){return alertw(e.message)}
   const AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();
   let mfile=W.music==='upload'?$('w_mfile').files[0]:null;if(W.music==='upload'&&!mfile)return alertw('Pick your music track.');
@@ -506,9 +537,7 @@ async function buildAd(){
     /* voice */
     let vbuf,align,voiceUrl=P.voiceUrl;
     if(!P.voiceUrl||P.text!==text){task('voice',20,'Recording your voice');
-      const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ev)+'/with-timestamps?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':ek,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.9,style:.3,use_speaker_boost:true}})});
-      if(!r.ok)throw new Error('ElevenLabs: '+(await r.text()).slice(0,160));const j=await r.json();align=j.alignment||j.normalized_alignment;
-      const bytes=Uint8Array.from(atob(j.audio_base64),c=>c.charCodeAt(0));const vb=new Blob([bytes],{type:'audio/mpeg'});voiceUrl=await fal.storage.upload(new File([vb],'voice.mp3',{type:'audio/mpeg'}));
+      const tv=await ttsUpload(text);align=tv.align;const vb=tv.blob;voiceUrl=tv.url;
       vbuf=await AC.decodeAudioData(await vb.arrayBuffer());done('voice');W.shots.forEach(s=>{if(s.type==='talk')s.clip=null})}
     else{align=P.align;vbuf=await AC.decodeAudioData(await (await fetch(voiceUrl)).arrayBuffer())}
     /* timings */
@@ -523,8 +552,7 @@ async function buildAd(){
       else{task('c'+i,s.char!=='none'?150:100,'Rendering B-roll');jobs.push(brollClip(s,d).then(u=>{s.clip=u;done('c'+i)}))}});
     let musicUrl=P.musicUrl&&P.musicKind===W.music+'|'+$('w_vibe').value?P.musicUrl:null;
     if(!musicUrl&&W.music==='upload')musicUrl=await fal.storage.upload(mfile);
-    if(!musicUrl&&W.music==='ai'){task('music',45,'Making your beat');jobs.push((async()=>{const r=await fetch('https://api.elevenlabs.io/v1/music',{method:'POST',headers:{'xi-api-key':ek,'content-type':'application/json'},body:JSON.stringify({prompt:$('w_vibe').value+', instrumental',music_length_ms:Math.ceil(vbuf.duration+2)*1000})});
-      if(!r.ok){done('music');return}musicUrl=await fal.storage.upload(new File([await r.blob()],'beat.mp3',{type:'audio/mpeg'}));done('music')})())}
+    if(!musicUrl&&W.music==='ai'){task('music',45,'Making your beat');jobs.push((async()=>{try{musicUrl=(await fn('music',{prompt:$('w_vibe').value+', instrumental',ms:Math.ceil(vbuf.duration+2)*1000})).url}catch(e){}done('music')})())}
     const res=await Promise.allSettled(jobs);const bad=res.find(x=>x.status==='rejected');if(bad)throw bad.reason;
     /* assemble */
     task('edit',vbuf.duration+8,'Editing your ad');
@@ -579,8 +607,67 @@ eb.onclick=()=>{const it=lib.find(r=>r.url===cur);if(!it||!it.proj)return;const 
   $('w_script').value=p.script;drawShots();$('wiz').classList.add('on');wi=pages().indexOf('shots');wshow()};
 const _load=load;load=function(u){_load(u);const it=lib.find(r=>r.url===u);eb.hidden=!(it&&it.proj)};
 
+
+/* ===== ACCOUNT, AUTH, PLANS, LINKS, AUTOSAVE ===== */
+function showAuth(){$('auth').classList.add('on')}
+function openSheet(v){document.querySelectorAll('.sv').forEach(d=>d.classList.toggle('on',d.dataset.s===v));$('sheet').classList.add('on');if(v==='avatar')loadAvatars();refreshMe()}
+document.querySelectorAll('.menu [data-go]').forEach(b=>b.onclick=()=>openSheet(b.dataset.go));
+$('cred').onclick=()=>openSheet('plans');
+async function refreshMe(){try{ME=await fn('me');$('cred').hidden=false;$('cred').textContent=ME.credits+' credits';$('a_cred').textContent=ME.credits;$('a_plan').textContent=ME.plan[0].toUpperCase()+ME.plan.slice(1);$('a_email').textContent=ME.email||'';
+  if(ME.pending&&ME.pending.length)say('Studio is finishing setup ('+ME.pending.join(', ')+'). Some features will turn on shortly.')}catch(e){}}
+const PLANS=[['starter','Starter','$19/mo','300 credits a month · about 3 ads'],['pro','Pro','$49/mo','900 credits a month · about 9 ads · most popular'],['studio','Studio','$129/mo','2,600 credits a month · about 26 ads'],['pack100','Credit pack','$6','100 credits, one time']];
+$('plans').innerHTML=PLANS.map(p=>'<div class="plan'+(p[0]==='pro'?' hot':'')+'"><h4>'+p[1]+'<b>'+p[2]+'</b></h4><p>'+p[3]+'</p><button class="'+(p[0]==='pro'?'p':'')+'" data-plan="'+p[0]+'">'+(p[0]==='pack100'?'Buy credits':'Choose '+p[1])+'</button></div>').join('');
+$('plans').querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.textContent='Opening checkout…';try{const {url}=await fn('checkout',{plan:b.dataset.plan});location.href=url}catch(e){b.textContent=e.message}});
+$('a_bill').onclick=async()=>{try{const {url}=await fn('portal');location.href=url}catch(e){$('a_bill').textContent=e.message}};
+$('a_out').onclick=async()=>{await sb.auth.signOut();ME=null;$('sheet').classList.remove('on');$('cred').hidden=true;showAuth()};
+/* auth */
+const aerr=t=>$('aerr').textContent=t||'';
+$('au_in').onclick=async()=>{aerr('');const {error}=await sb.auth.signInWithPassword({email:$('au_e').value.trim(),password:$('au_p').value});if(error)aerr(error.message)};
+$('au_up').onclick=async()=>{aerr('');const e=$('au_e').value.trim(),p=$('au_p').value;if(p.length<8)return aerr('Use at least 8 characters for your password.');
+  const {data,error}=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});if(error)return aerr(error.message);if(!data.session)aerr('Check your email to confirm, then come back and log in.')};
+$('au_fg').onclick=async()=>{const e=$('au_e').value.trim();if(!e)return aerr('Type your email first.');const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});aerr(error?error.message:'Password reset email sent.')};
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(async()=>{const np=window.prompt('Choose a new password (8+ characters)');if(np&&np.length>=8){const {error}=await sb.auth.updateUser({password:np});say(error?error.message:'Password updated.')}},300)}
+  if(session){$('auth').classList.remove('on');refreshMe().then(()=>{pullDrafts();pullRenders()})}else showAuth()});
+sb.auth.getSession().then(({data:{session}})=>{if(!session)showAuth()});
+/* HeyGen link */
+$('hg_link').onclick=async()=>{const k=$('hg_key').value.trim();if(!k)return;$('hg_link').textContent='Linking…';try{await fn('link',{heygen_key:k});$('hg_key').value='';$('hg_link').textContent='Linked ✓';loadAvatars()}catch(e){$('hg_link').textContent=e.message}};
+$('hg_save').onclick=async()=>{const v=$('hg_av').value.trim();if(!v)return;try{await fn('link',{avatar_id:v});$('hg_save').textContent='Saved ✓';refreshMe()}catch(e){$('hg_save').textContent=e.message}};
+async function loadAvatars(){const box=$('hg_list');if(!ME||!ME.heygen){box.innerHTML='';return}box.innerHTML='<p class="stp">Loading your avatars…</p>';
+  try{const {items}=await fn('heygen_avatars');if(!items.length){box.innerHTML='<p class="stp">Linked ✓ — paste your avatar ID below if it doesn\'t show here.</p>';return}
+    box.innerHTML='<p class="stp">Tap your avatar:</p><div class="av"></div>';const row=box.querySelector('.av');
+    items.forEach(it=>{const b=document.createElement('button');if(ME.avatar_id===it.id)b.className='on';if(it.image){const im=document.createElement('img');im.src=it.image;im.alt='';b.appendChild(im)}const t=document.createElement('span');t.style.fontSize='12px';t.textContent=it.name+(it.type?' · '+it.type.replace('_',' '):'');b.appendChild(t);
+      b.onclick=async()=>{await fn('link',{avatar_id:it.id});row.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));refreshMe()};row.appendChild(b)})}
+  catch(e){box.innerHTML='<p class="stp">'+e.message.replace(/</g,'&lt;')+'</p>'}}
+/* voice clone */
+let vrec=null,vchunks=[],vt=null;
+$('v_rec').onclick=async()=>{if(vrec&&vrec.state==='recording'){vrec.stop();return}if(!$('v_ok').checked)return $('v_t').textContent='Tick the box to confirm it\'s your own voice.';
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';vrec=new MediaRecorder(st,mt?{mimeType:mt}:{});vchunks=[];
+    vrec.ondataavailable=e=>e.data.size&&vchunks.push(e.data);const t0=Date.now();vt=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('v_t').textContent='Recording… '+s+'s (aim for 60s)';if(s>=120)vrec.stop()},500);
+    vrec.onstop=async()=>{clearInterval(vt);st.getTracks().forEach(t=>t.stop());$('v_rec').textContent='● Start recording';const b=new Blob(vchunks,{type:vrec.mimeType||'audio/mp4'});const ext=b.type.includes('mp4')?'m4a':'webm';
+      $('v_t').textContent='Cloning your voice…';try{const u=await fal.storage.upload(new File([b],'voice-sample.'+ext,{type:b.type}));await fn('voice_clone',{audio_url:u,ext});$('v_t').textContent='Your voice is ready ✓';refreshMe()}catch(e){$('v_t').textContent=e.message}};
+    vrec.start(1000);$('v_rec').textContent='■ Stop';}catch(e){$('v_t').textContent='Microphone blocked. Allow mic access for this site in Safari settings.'}};
+$('v_save').onclick=async()=>{const v=$('v_id').value.trim();if(!v)return;try{await fn('link',{voice_id:v});$('v_save').textContent='Saved ✓';refreshMe()}catch(e){$('v_save').textContent=e.message}};
+/* autosave drafts (device + account) */
+const DRAFT=['prompt','instr','w_script','w_city','w_client','w_pers','w_diff','w_offer','w_brand','w_vibe','askin'];
+let dTimer=null;
+function draftObj(){const o={};DRAFT.forEach(k=>{if($(k))o[k]=$(k).value});return o}
+DRAFT.forEach(k=>{const el=$(k);if(!el)return;const v=S.get('dcs_d_'+k);if(v!==null&&!el.value)el.value=v;el.addEventListener('input',()=>{S.set('dcs_d_'+k,el.value);clearTimeout(dTimer);dTimer=setTimeout(pushDrafts,1500)})});
+async function pushDrafts(){const {data:{session}}=await sb.auth.getSession();if(!session)return;await sb.from('studio_drafts').upsert({user_id:session.user.id,data:draftObj(),updated_at:new Date().toISOString()})}
+async function pullDrafts(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const {data}=await sb.from('studio_drafts').select('data').eq('user_id',session.user.id).maybeSingle();
+  if(data&&data.data)Object.entries(data.data).forEach(([k,v])=>{if($(k)&&!$(k).value&&v){$(k).value=v;S.set('dcs_d_'+k,v)}})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushDrafts()});
+/* renders sync */
+async function pullRenders(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const {data}=await sb.from('studio_renders').select('url,name,proj,created_at').order('created_at',{ascending:false}).limit(60);
+  if(!data)return;const have=new Set(lib.map(r=>r.url));data.forEach(r=>{if(!have.has(r.url))lib.push({url:r.url,name:r.name,t:Date.parse(r.created_at),proj:r.proj,synced:1})});lib.sort((a,b)=>b.t-a.t);lib.forEach(r=>{if(data.find(d=>d.url===r.url))r.synced=1});S.set('dcs_lib',JSON.stringify(lib));drawLib0()}
+async function syncLib(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const todo=lib.filter(r=>!r.synced&&/supabase\.co/.test(r.url));if(!todo.length)return;
+  todo.forEach(r=>r.synced=1);S.set('dcs_lib',JSON.stringify(lib));await sb.from('studio_renders').insert(todo.map(r=>({user_id:session.user.id,url:r.url,name:r.name,proj:r.proj||null})))}
+const drawLib0=drawLib;drawLib=function(){drawLib0();syncLib()};
+/* stripe return */
+if(location.hash==='#paid'){setTimeout(()=>{say('Payment received — credits added. Thank you!');refreshMe()},1500);history.replaceState(null,'',location.pathname)}
+if(location.hash==='#plans'){setTimeout(()=>openSheet('plans'),800);history.replaceState(null,'',location.pathname)}
+
 drawLib();if(lib[0])load(lib[0].url);else view('create');
-if(!$('key').value)setTimeout(()=>$('sheet').classList.add('on'),400);
+
 }
 </script>
 </body>
