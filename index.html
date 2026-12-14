@@ -145,6 +145,28 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 textarea,input{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;resize:none}
 h3{font-size:13px;color:var(--dim);font-weight:700;margin:26px 2px 10px}
 </style>
+<style>
+/* ===== unified premium look ===== */
+button{border-radius:16px;letter-spacing:.1px}
+button.p{background:linear-gradient(120deg,#34d888,#7fe0f0);border:0;color:#03140b;box-shadow:0 8px 24px #34d88833}
+.chips button{border-radius:999px;min-height:42px;padding:0 16px;font-size:15px}
+.chips button.on{background:var(--acc2);border-color:var(--acc);color:#bfffe3;box-shadow:0 0 0 2px #34d88844 inset}
+[data-v].on,#sheet>div,.sv{animation:fadeup .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+p.q{font-size:22px;line-height:1.2;font-weight:800;margin:4px 0 10px}
+p.stp{color:var(--dim);font-size:14.5px;line-height:1.45}
+input,textarea{border-radius:14px!important}
+#cred.low{background:linear-gradient(120deg,#3a2a0d,#3a1a0b)!important;border-color:#e8bf62!important;color:#ffe7a8!important}
+#cred.out{background:linear-gradient(120deg,#3a0d12,#2a0b0b)!important;border-color:#ff5a6a!important;color:#ffd7d7!important}
+#promox{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:78;max-width:640px;margin:0 auto;background:linear-gradient(160deg,#141a16,#0d1210);border:1px solid #e8bf6299;border-radius:22px;padding:16px 16px 14px;box-shadow:0 20px 60px #000d,0 0 40px #e8bf6222;display:none}
+#promox.on{display:block;animation:fadeup .3s both}
+#promox h4{margin:0 34px 6px 0;font-size:18px;color:#fff3c9}#promox p{margin:0 0 12px;color:#cfd8d3;font-size:14.5px;line-height:1.4}
+#promox .x{position:absolute;top:10px;right:10px;min-height:32px;width:32px;padding:0;border-radius:50%;background:#ffffff10}
+#onbx{position:fixed;inset:0;z-index:90;background:#000c;display:none;align-items:flex-end;justify-content:center}#onbx.on{display:flex}
+#onbx>div{width:100%;max-width:560px;background:var(--s1);border:1px solid var(--ln);border-radius:26px 26px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 18px);animation:fadeup .3s both}
+#onbx .dots{display:flex;gap:6px;margin-bottom:14px}#onbx .dots i{height:6px;flex:1;border-radius:9px;background:#ffffff18}#onbx .dots i.on{background:var(--acc)}
+#onbx .big{font-size:44px;margin:4px 0 8px}
+</style>
 </head>
 <body>
 <main>
@@ -1218,7 +1240,7 @@ function busyStart(btn){busyEnd();const box=btn.closest('#askopts,.whoopts,.row,
 function busyEnd(){if(!BUSY)return;BUSY.btn.innerHTML=BUSY.html;BUSY.btn.classList.remove('tapped','loadx');if(BUSY.box)BUSY.box.querySelectorAll('.dimx').forEach(x=>x.classList.remove('dimx'));BUSY=null;const el=document.getElementById('busyx');if(el)el.classList.remove('on')}
 function busySay(t,e){if(!BUSY)return;if(e)return busyEnd();if(t){busyEl().lastChild.textContent=t;const sp=BUSY.btn.querySelector('span');if(sp)sp.textContent=t}else if(Date.now()-BUSY.t>400)busyEnd()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.closest('#nav')||b.closest('.facegrid')||['cred','pp','sw_cam','sw_retake','whocam','upb','sw_lib','wholib'].includes(b.id)){if(b.id==='sw_cam'||b.id==='whocam'){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),250)}return}
+  if(b.closest('#nav')||b.closest('.facegrid')||b.closest('#onbx,#promox')||['cred','pp','sw_cam','sw_retake','whocam','upb','sw_lib','wholib'].includes(b.id)){if(b.id==='sw_cam'||b.id==='whocam'){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),250)}return}
   if(b.closest('.chips')&&!b.closest('#askopts')){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),220);return}
   busyStart(b)},true);
 /* ===== swap face flow ===== */
@@ -1242,6 +1264,33 @@ function pickLib(gridId,after){const f=document.createElement('input');f.type='f
   try{const urls=[];for(const x of fs)urls.push(await fal.storage.upload(x));const cur=faceTmp[gridId]||[];const merged=[...urls,...cur.filter(Boolean)].slice(0,3);drawFaceGrid(gridId,merged);say('');after&&after(merged)}catch(e){say(errText(e),1)}};f.click()}
 $('sw_lib').onclick=()=>pickLib('swface',async u=>{if(u.length<1)return;try{const {data:{session}}=await sb.auth.getSession();const {error}=await sb.from('studio_faces').upsert({user_id:session.user.id,urls:u,updated_at:new Date().toISOString()});if(error)throw error;FACE=u;drawFaceGrid('myface',FACE);$('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=u[0];$('sw_msg').textContent='Saved to your account ✓ Confirm to swap.'}catch(e){say(errText(e),1)}});
 $('wholib').onclick=()=>pickLib('otherface',u=>{$('camstep').textContent=u.length>=3?'Photos added ✓ Tick the box and tap Continue.':'Added '+u.length+' of 3. Add '+(3-u.length)+' more.'});
+
+/* ===== upsell guide: credit meter, cost on Generate, low-credit nudge, upgrade after wins, onboarding ===== */
+function promo(title,text,cta,go,alt){let el=$('promox');if(!el){el=document.createElement('div');el.id='promox';document.body.appendChild(el)}
+  el.innerHTML='<button class="x" aria-label="Close">✕</button><h4></h4><p></p><div class="row" style="margin-top:0"><button class="p" data-c="1"></button></div>';
+  el.querySelector('h4').textContent=title;el.querySelector('p').textContent=text;const b=el.querySelector('[data-c]');b.textContent=cta;b.onclick=()=>{el.classList.remove('on');go()};
+  if(alt){const a=document.createElement('button');a.textContent=alt[0];a.onclick=()=>{el.classList.remove('on');alt[1]()};el.querySelector('.row').appendChild(a)}
+  el.querySelector('.x').onclick=()=>el.classList.remove('on');el.classList.add('on')}
+function genCost(){const p=($('prompt').value||'');if(mode==='photo')return 9;if(mode==='avatar')return Math.max(2,Math.ceil((p.length||200)/80));return tier==='pro'?39:24}
+function genLabel(){const g=$('gen');if(!g||g.classList.contains('loadx'))return;const c=genCost();const have=ME?ME.credits:null;
+  g.textContent=have!==null&&have<c?'Get credits to make this':(mode==='photo'?'Create photo':mode==='avatar'?'Make me talk':'Create scene')+' · ~'+c+' credits'}
+let promoShown={};
+function upsellTick(){if(!ME)return;const c=ME.credits,el=$('cred');if(el){el.classList.toggle('low',c<30&&c>=10);el.classList.toggle('out',c<10)}genLabel();
+  if(c<30&&!promoShown.low){promoShown.low=1;promo(c<10?'You\'re almost out of credits':'Running low: '+c+' credits left','Top up now so your next ad doesn\'t stop halfway. Pro gives you 900 credits a month (about 10 ads) for $49.','See plans',()=>openSheet('plans'),['+100 credits $6',()=>openSheet('plans')])}
+  if(!S.get('dcs_onb')&&!promoShown.onb){promoShown.onb=1;setTimeout(onboard,900)}}
+{const _rm=refreshMe;refreshMe=async function(){const r=await _rm.apply(this,arguments);try{upsellTick()}catch(_){}return r}}
+['prompt'].forEach(k=>$(k)&&$(k).addEventListener('input',genLabel));document.querySelectorAll('#mode button,#tier button').forEach(b=>b.addEventListener('click',()=>setTimeout(genLabel,0)));
+{const _g=$('gen').onclick;$('gen').onclick=e=>{if(ME&&ME.credits<genCost()){openSheet('plans');return say('You need about '+genCost()+' credits for this. Pick a plan or a credit pack.',1)}return _g(e)}}
+let wins=0;{const _sv=save;save=function(){const r=_sv.apply(this,arguments);wins++;try{if(ME&&['free','starter'].includes(ME.plan)&&(wins===1||wins%3===0))setTimeout(()=>promo('🔥 That came out clean','Make 10 more like this every month. Pro is 900 credits (about 10 ads) for $49, with the best price per credit on Studio.','Go Pro',()=>openSheet('plans'),['Make another',()=>view('create')]),1600)}catch(_){}return r}}
+const ONB=[['📸','Start with a photo of you','Pick Photo, choose "Me", and describe the scene. You\'ll see how real it looks in about 30 seconds.','Make my first photo',()=>{document.querySelector('#mode [data-m=photo]').click();$('prompt').focus()}],
+ ['👆','Tap anything to fix it','Tap a face, a shirt or a truck in any photo or video. Swap your face in, remove things, or change just that part.','Next',null],
+ ['🎬','Build ads that book jobs','The Ad Builder writes the script, puts you on camera, adds B-roll and music, and edits it for TikTok, Reels and Meta.','Next',null],
+ ['⭐','Get the credits to keep going','Starter $19 (300 credits), Pro $49 (900, most popular), Studio $129 (2,600). Cancel anytime.','See plans',()=>openSheet('plans')]];
+let onbI=0;function onboard(){let el=$('onbx');if(!el){el=document.createElement('div');el.id='onbx';el.innerHTML='<div><div class="dots"></div><div class="big"></div><p class="q"></p><p class="stp"></p><div class="row"><button class="p" data-n="1"></button><button data-s="1">Skip</button></div></div>';document.body.appendChild(el)}
+  const st=ONB[onbI];el.querySelector('.dots').innerHTML=ONB.map((_,i)=>'<i class="'+(i<=onbI?'on':'')+'"></i>').join('');el.querySelector('.big').textContent=st[0];el.querySelector('.q').textContent=st[1];el.querySelector('.stp').textContent=st[2];
+  const n=el.querySelector('[data-n]');n.textContent=st[3];n.onclick=()=>{if(st[4]){S.set('dcs_onb','1');el.classList.remove('on');st[4]();return}onbI++;onboard()};
+  el.querySelector('[data-s]').onclick=()=>{S.set('dcs_onb','1');el.classList.remove('on')};el.classList.add('on')}
+setTimeout(genLabel,500);
 
 }
 </script>
