@@ -209,6 +209,7 @@ body.rendering #pbar{width:280px}
 .q{font-weight:800;font-size:18px;margin:0 0 10px;letter-spacing:-.01em;line-height:1.25}
 .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
 .facegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.facegrid label{margin:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:3/4;border:1px dashed var(--ln);border-radius:14px;overflow:hidden;cursor:pointer;font-size:12px;text-align:center;background-size:cover;background-position:center}.facegrid input{display:none}.whoopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.whoopts button{min-height:64px;font-weight:800}
+.tapped{background:var(--acc)!important;color:#03140b!important;border-color:var(--acc)!important;transform:scale(.97);box-shadow:0 0 0 3px #34d88855!important}.dimx{opacity:.3!important;pointer-events:none!important;transition:opacity .2s}#busyx{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:79;display:none;align-items:center;gap:10px;background:#0d1f18;color:#d8ffe9;border:1px solid var(--acc);padding:11px 16px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 10px 30px #000c;max-width:92vw}#busyx.on{display:flex}#busyx i{width:16px;height:16px;border:2.5px solid #34d88855;border-top-color:var(--acc);border-radius:50%;animation:spx .7s linear infinite;flex:0 0 auto}@keyframes spx{to{transform:rotate(360deg)}}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{flex:1 1 auto;min-height:44px;font-size:15px}
 .chips button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
@@ -266,8 +267,7 @@ body.rendering #pbar{width:280px}
 
 <div data-v="action">
 <p class="q">What do you want to do with the <span id="an"></span>?</p>
-<div class="chips" id="act"><button data-a="remove">Remove</button><button data-a="change">Change</button><button data-a="replace">Replace</button><button data-a="enhance">Enhance</button></div>
-<div id="faceopts" hidden style="margin-top:10px"><p class="stp" style="margin:0 0 6px">Swap the face:</p><div class="row" style="margin-top:0"><button class="p" id="fs_me">🙋 Put my face</button><button id="fs_other">👤 Someone else's face</button></div></div>
+<div class="chips" id="act"><button data-a="swap">🙂 Swap face</button><button data-a="remove">Remove</button><button data-a="change">Change</button><button data-a="replace">Replace</button><button data-a="enhance">Enhance</button></div>
 <textarea id="instr" rows="2" style="margin-top:10px" hidden></textarea>
 <div class="row"><button class="p" id="go">Continue</button><button id="back" style="flex:0 0 auto">Back</button></div>
 </div>
@@ -301,13 +301,17 @@ body.rendering #pbar{width:280px}
 <div class="menu"><button data-go="plans">✦ Plans & credits</button><button data-go="avatar">👤 My avatar (HeyGen)</button><button data-go="voice">🎙 My voice</button><button id="a_bill">Manage billing</button><button id="a_out">Log out</button></div></div>
 <div class="sv" data-s="plans"><p class="q">Pick your plan</p><div id="plans"></div><p style="font-size:13px;color:var(--dim)">Cancel anytime. Credits refill every month. Failed renders are refunded automatically.</p></div>
 <div class="sv" data-s="avatar"><p class="q">Your face</p>
-<p class="stp">Upload 3 clear photos of your face so photos and B-roll can show the real you. Good light, no sunglasses or hat, nothing covering your face.</p>
+<p class="stp">3 photos so the app can put the real you in photos, B-roll and face swaps: front of your face (close up), side of your face, and full body about 3 ft away. Good light, no sunglasses or hat.</p>
 <div class="facegrid" id="myface"></div><div class="row"><button class="p" id="face_save">Save my face</button></div><p class="stp" id="face_msg"></p>
 <p class="q" style="margin-top:18px">Link HeyGen</p>
 <p class="stp">Your avatar is made and rendered by your own HeyGen account, so it looks exactly like you.</p>
 <ol class="stp"><li>Open <a href="https://app.heygen.com" target="_blank" rel="noopener">HeyGen</a> and create your Digital Twin (record about 15 seconds of you talking).</li><li>Go to <b>Developer</b> → copy your <b>API key</b> and add API credits.</li><li>Paste it here.</li></ol>
 <input id="hg_key" type="password" autocomplete="off" placeholder="Paste HeyGen API key"><div class="row"><button class="p" id="hg_link">Link HeyGen</button></div>
 <div id="hg_list"></div><label for="hg_av">Or paste your avatar ID</label><input id="hg_av" placeholder="Avatar / look ID"><div class="row"><button id="hg_save">Use this avatar</button></div></div>
+<div class="sv" data-s="swap"><p class="q" id="sw_q">Swap in your face?</p>
+<div id="sw_have"><img id="sw_img" alt="Your face" style="width:140px;height:170px;object-fit:cover;border-radius:16px;border:2px solid var(--acc);display:block;margin:6px auto 10px"><div class="row"><button class="p" id="sw_yes">✓ Yes, use my face</button><button id="sw_retake">📷 Retake</button></div></div>
+<div id="sw_new" hidden><p class="stp">Let's make your face so the app can put you in. Take 3 photos: <b>1)</b> front of your face, close up <b>2)</b> side of your face <b>3)</b> full body, about 3 ft from the camera. Good light, no sunglasses or hat.</p><div class="row" style="margin-top:0"><button class="p" id="sw_cam">📷 Take photo 1 of 3</button></div><p class="stp" id="sw_step"></p><div class="facegrid" id="swface"></div></div>
+<div class="row"><button id="sw_other">👤 Use someone else's face</button></div><p class="stp" id="sw_msg"></p></div>
 <div class="sv" data-s="who"><p class="q">Who's in it?</p>
 <div class="whoopts"><button data-w="me">🙋 Me</button><button data-w="ai">🤖 Random AI person</button><button data-w="other">👤 Someone else</button><button data-w="none">🌿 No person</button></div>
 <div id="whoother" hidden><p class="stp">Take 3 photos of them: <b>1)</b> front of the face, close up <b>2)</b> side of the face <b>3)</b> full body, standing about 3 ft away. Good light, no sunglasses or hat.</p><div class="row" style="margin-top:0"><button class="p" id="whocam">📷 Take the 3 photos</button></div><p class="stp" id="camstep"></p><div class="facegrid" id="otherface"></div>
@@ -499,16 +503,16 @@ if(S.get('dcs_mf')===null&&$('mf').value==='fal-ai/wan-vace-14b')$('mf').value='
 let lib=[];try{lib=JSON.parse(S.get('dcs_lib')||'[]')}catch(e){}
 let cur=null,tier='fast',sel=null,act=null,flow=null,hist=[],tick=null;
 
-const say=(t,e)=>{msg.textContent=t||'';msg.className=e?'e':'';if(e&&t)toast(t)};
+const say=(t,e)=>{msg.textContent=t||'';msg.className=e?'e':'';if(e&&t)toast(t);try{busySay(t,e)}catch(_){}};
 function toast(t){let el=document.getElementById('toastx');if(!el){el=document.createElement('div');el.id='toastx';el.setAttribute('role','alert');el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:80;max-width:92vw;background:#2a0f12;color:#ffd7d7;border:1px solid #ff5a6a;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 10px 30px #000c;transition:opacity .3s;text-align:center';el.onclick=()=>{el.style.opacity=0};document.body.appendChild(el)}
   el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.style.opacity=0},4500)};
-const view=v=>{if(v==='create'){document.body.classList.remove('has');vid.pause&&vid.pause()}else if(cur)document.body.classList.add('has');document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
+const view=v=>{try{busyEnd()}catch(_){}if(v==='create'){document.body.classList.remove('has');vid.pause&&vid.pause()}else if(cur)document.body.classList.add('has');document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
 const chips=(box,attr,cb)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr])});
 const errText=e=>{const d=e&&e.body&&e.body.detail;return d?(typeof d==='string'?d:(Array.isArray(d)?d.map(x=>x.msg||JSON.stringify(x)).join('; '):JSON.stringify(d))):(e&&e.message)||String(e)};
 function cfg(){if(!ME){showAuth();throw new Error('Please log in.')}}
 
 /* progress */
-function prog(on,label,est){const b=$('busy');clearInterval(tick);document.body.classList.toggle('rendering',!!on);if(!on){b.classList.remove('on');window.scrollTo({top:0});return}
+function prog(on,label,est){if(on)try{busyEnd()}catch(_){}const b=$('busy');clearInterval(tick);document.body.classList.toggle('rendering',!!on);if(!on){b.classList.remove('on');window.scrollTo({top:0});return}
   b.classList.add('on');const s=Date.now();let st='queue';prog.set=x=>st=x;
   const draw=p=>{$('pct').textContent=Math.floor(p)+'%';$('pfill').style.width=p+'%'};
   draw(0);$('pst').textContent=label;
@@ -651,12 +655,12 @@ function clearOv(){unzoom();const g=ov.getContext('2d');g.clearRect(0,0,ov.width
 window.addEventListener('resize',()=>{if(sel&&sel.label&&!$('tap').hidden===false)drawOv()});
 
 /* action */
-$('yes').onclick=()=>{$('an').textContent=sel.label;$('faceopts').hidden=false;act=null;$('act').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('instr').hidden=true;$('instr').value='';flow={type:'edit'};view('action');drawOv()};
+$('yes').onclick=()=>{$('an').textContent=sel.label;act=null;$('act').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('instr').hidden=true;$('instr').value='';flow={type:'edit'};view('action');drawOv()};
 $('back').onclick=()=>{view('confirm');drawOv()};
-chips($('act'),'a',a=>{act=a;const t=$('instr');t.hidden=a==='remove';t.placeholder={change:'How should it change? e.g. make it a green Lawn to the Max polo',replace:'Replace it with… e.g. a red wheelbarrow full of mulch',enhance:'What to improve? e.g. sharper, more realistic, richer color'}[a]||''});
-$('go').onclick=()=>{if(!act)return say('Pick Remove, Change, Replace or Enhance.',1);const ins=$('instr').value.trim();
+chips($('act'),'a',a=>{act=a;if(a==='swap'){$('instr').hidden=true;return openSwap()}const t=$('instr');t.hidden=a==='remove';t.placeholder={change:'How should it change? e.g. make it a green Lawn to the Max polo',replace:'Replace it with… e.g. a red wheelbarrow full of mulch',enhance:'What to improve? e.g. sharper, more realistic, richer color'}[a]||''});
+$('go').onclick=()=>{if(!act)return say('Pick Swap face, Remove, Change, Replace or Enhance.',1);if(act==='swap')return openSwap();const ins=$('instr').value.trim();
   if(act==='remove'){flow={type:'edit',act,req:'remove it'};$('fintext').textContent='Remove the '+sel.label+' from the whole video and fill the space with '+(sel.behind||'the natural background')+'. Nothing else changes.';flow.final='';view('final');drawOv();return}
-  if(/\b(my|me)\b.*\bface\b|\bface\b.*\b(mine|me)\b/i.test(ins)){$('fs_me').click();return}flow={type:'edit',act,req:ins||(act==='enhance'?'make it look more real and detailed':act==='replace'?'(user did not type anything - ask what to replace it with and give 4 realistic tap options)':'(user did not type anything - ask how it should change and give 4 realistic tap options)')};hist=[];step()};
+  if(/\b(my|me)\b.*\bface\b|\bface\b.*\b(mine|me)\b/i.test(ins)){return openSwap()}flow={type:'edit',act,req:ins||(act==='enhance'?'make it look more real and detailed':act==='replace'?'(user did not type anything - ask what to replace it with and give 4 realistic tap options)':'(user did not type anything - ask how it should change and give 4 realistic tap options)')};hist=[];step()};
 
 async function maskFile(){if(!maskOn)throw new Error("Couldn't isolate that — tap it again near the middle.");const {on,W,H}=maskOn,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),id=g.createImageData(W,H),R=Math.max(3,Math.round(Math.max(W,H)/220));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0;if(on[y*W+x])v=1;else{for(let dy=-R;dy<=R&&!v;dy+=R)for(let dx=-R;dx<=R&&!v;dx+=R){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<H&&xx>=0&&xx<W&&on[yy*W+xx])v=1}}const j=(y*W+x)*4,c8=v?255:0;id.data[j]=id.data[j+1]=id.data[j+2]=c8;id.data[j+3]=255}
@@ -850,7 +854,7 @@ const _load=load;load=function(u){_load(u);const it=lib.find(r=>r.url===u);eb.hi
 
 /* ===== ACCOUNT, AUTH, PLANS, LINKS, AUTOSAVE ===== */
 function showAuth(){$('auth').classList.add('on')}
-var openSheet=function(v){document.querySelectorAll('.sv').forEach(d=>d.classList.toggle('on',d.dataset.s===v));$('sheet').classList.add('on');if(v==='avatar')loadAvatars();refreshMe()}
+var openSheet=function(v){try{busyEnd()}catch(_){}document.querySelectorAll('.sv').forEach(d=>d.classList.toggle('on',d.dataset.s===v));$('sheet').classList.add('on');if(v==='avatar')loadAvatars();refreshMe()}
 document.querySelectorAll('.menu [data-go]').forEach(b=>b.onclick=()=>openSheet(b.dataset.go));
 $('cred').onclick=()=>openSheet('plans');
 async function refreshMe(){try{ME=await fn('me');{const m=$('mtstat');if(m){m.innerHTML='';const a=document.createElement('span');a.textContent=(ME.heygen&&ME.avatar_id?'✓ Your avatar linked':'○ Avatar not linked')+' · '+(ME.voice_id?'✓ Your voice ready':'○ Voice not set up');m.appendChild(a);if(!(ME.heygen&&ME.avatar_id)||!ME.voice_id){const l=document.createElement('button');l.textContent='Set up';l.style.cssText='min-height:30px;font-size:12px;margin-left:8px;padding:0 10px';l.onclick=()=>openSheet(!(ME.heygen&&ME.avatar_id)?'avatar':'voice');m.appendChild(l)}}}$('cred').hidden=false;$('cred').textContent=ME.credits+' credits';$('a_cred').textContent=ME.credits;$('a_plan').textContent=ME.plan[0].toUpperCase()+ME.plan.slice(1);$('a_email').textContent=ME.email||'';
@@ -1162,9 +1166,9 @@ drawLib();view('create');
 /* ===== who's in it + face photos (saved to account) ===== */
 let FACE=[];const WHO_TXT={me:'the user themself - their real face comes from reference photos.',other:'a specific real person whose face comes from reference photos.',ai:'a realistic random AI-generated person (not a real or famous person).',none:'NO people at all.'};
 async function loadFace(){try{const {data:{session}}=await sb.auth.getSession();if(!session)return;const {data}=await sb.from('studio_faces').select('urls').eq('user_id',session.user.id).maybeSingle();FACE=(data&&data.urls)||[];drawFaceGrid('myface',FACE)}catch(e){}}
-const ANG=['Front','Left side','Right side'],ANG_OTHER=['Front of face','Side of face','Full body (3 ft)'];const faceTmp={myface:[],otherface:[]};
-function drawFaceGrid(id,urls){const g=$(id);if(!g)return;faceTmp[id]=[...(urls||[])];g.innerHTML='';(id==='otherface'?ANG_OTHER:ANG).forEach((a,i)=>{const l=document.createElement('label');const u=faceTmp[id][i];if(u){l.style.backgroundImage='url("'+u+'")';l.textContent=''}else l.textContent='+ '+a;
-  const f=document.createElement('input');f.type='file';f.accept='image/*';if(id==='otherface')f.setAttribute('capture','environment');f.dataset.i=i;f.onchange=async()=>{if(!f.files[0])return;l.textContent='Uploading…';try{const nu=await fal.storage.upload(f.files[0]);faceTmp[id][i]=nu;l.style.backgroundImage='url("'+nu+'")';l.textContent='';f.dispatchEvent(new Event('done'))}catch(e){l.textContent='Try again'}};l.appendChild(f);g.appendChild(l)})}
+const ANG=['Front of face','Side of face','Full body (3 ft)'],ANG_OTHER=ANG;const faceTmp={myface:[],otherface:[]};
+function drawFaceGrid(id,urls){const g=$(id);if(!g)return;faceTmp[id]=[...(urls||[])];g.innerHTML='';ANG.forEach((a,i)=>{const l=document.createElement('label');const u=faceTmp[id][i];if(u){l.style.backgroundImage='url("'+u+'")';l.textContent=''}else l.textContent='+ '+a;
+  const f=document.createElement('input');f.type='file';f.accept='image/*';if(id==='otherface')f.setAttribute('capture','environment');if(id==='swface')f.setAttribute('capture','user');f.dataset.i=i;f.onchange=async()=>{if(!f.files[0])return;l.textContent='Uploading…';try{const nu=await fal.storage.upload(f.files[0]);faceTmp[id][i]=nu;l.style.backgroundImage='url("'+nu+'")';l.textContent='';f.dispatchEvent(new Event('done'))}catch(e){l.textContent='Try again'}};l.appendChild(f);g.appendChild(l)})}
 $('face_save').onclick=async()=>{const u=faceTmp.myface.filter(Boolean);if(u.length<3)return $('face_msg').textContent='Add all 3 photos: front, left side and right side.';try{const {data:{session}}=await sb.auth.getSession();const {error}=await sb.from('studio_faces').upsert({user_id:session.user.id,urls:u,updated_at:new Date().toISOString()});if(error)throw error;FACE=u;$('face_msg').textContent='Saved ✓ You\'ll show up when you pick "Me".'}catch(e){$('face_msg').textContent=errText(e)}};
 let whoRes=null;
 function askWho(){return new Promise(res=>{whoRes=res;$('whoother').hidden=true;$('whomsg').textContent='';$('whoperm').checked=false;drawFaceGrid('otherface',[]);openSheet('who')})}
@@ -1187,8 +1191,8 @@ async function faceSwap(refs,whoTxt){if(!isPic)return faceSwapVideo(refs);
   const lb=sel.label;try{cfg();const src=await keep(cur);
   const d=await run('fal-ai/nano-banana-pro/edit',{prompt:'Edit the FIRST image only. Replace the face of the person ('+lb+') with the face of '+whoTxt+' shown in the other reference images (front and side views). Match their exact identity: face shape, skin tone, eyes, nose, mouth, hairline, facial hair and age, 100% true to life, no beautifying or smoothing. Keep everything else in the first image exactly the same: head angle, expression, pose, body, hands, clothes, accessories, lighting, shadows, background, framing and photo grain.',image_urls:[src,...refs.slice(0,3)],aspect_ratio:nearAspect(),output_format:'jpeg'},'Swapping the face',40);
   save(d.images[0].url,'Face swap: '+lb,'photo');say('Done. Face swapped, everything else kept the same.')}catch(e){view('action');drawOv();say(errText(e),1)}}
-$('fs_me').onclick=async()=>{const refs=await myFaceRefs();if(!refs){openSheet('avatar');return say('Add your 3 face photos (or link your HeyGen avatar) first, then tap Put my face again.',1)}faceSwap(refs,'the user')};
-$('fs_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return say('Pick Me or Someone else to swap a face.',1);faceSwap(w.refs,w.kind==='me'?'the user':'this person (face close-ups and a full-body photo)')};
+window.__fs_me=async()=>{const refs=await myFaceRefs();if(!refs){openSheet('avatar');return say('Add your 3 face photos (or link your HeyGen avatar) first, then tap Put my face again.',1)}faceSwap(refs,'the user')};
+window.__fs_other=async()=>{const w=await askWho();if(!w||!w.refs.length)return say('Pick Me or Someone else to swap a face.',1);faceSwap(w.refs,w.kind==='me'?'the user':'this person (face close-ups and a full-body photo)')};
 
 /* make wizard alerts visible too */
 {const _aw=alertw;alertw=function(t){_aw(t);if(t)toast(t)}}
@@ -1204,6 +1208,35 @@ function camNext(){const inputs=document.querySelectorAll('#otherface input');if
   $('camstep').textContent=CAMTXT[camI];const inp=inputs[camI];const k=camI;inp.addEventListener('done',()=>{camI=k+1;$('whocam').textContent=camI>2?'✓ Done':'📷 Take photo '+(camI+1)+' of 3';$('camstep').textContent=camI>2?'All 3 photos added ✓ Tick the box and tap Continue.':CAMTXT[camI];if(camI>2)camI=3},{once:true});inp.click()}
 $('whocam').onclick=()=>{if(camI>2)camI=0;camNext()};
 {const _aw2=askWho;askWho=function(){camI=0;const p=_aw2();setTimeout(()=>{$('camstep').textContent='';$('whocam').textContent='📷 Take the 3 photos'},0);return p}}
+
+/* ===== instant feedback on every action button ===== */
+let BUSY=null;const BTXT={gen:'Thinking…',fingo:'Starting your render…',askgo:'Thinking…',askskip:'Thinking…',yes:'Loading options…',go:'Analyzing…',retry:'Tap the thing again…',face_save:'Saving your face…',whogo:'Processing photos…',sw_yes:'Swapping the face…',sw_other:'Opening…',hg_link:'Linking HeyGen…',hg_save:'Saving…',v_save:'Saving…',a_bill:'Opening billing…',a_out:'Logging out…',dlb:'Preparing download…',fix:'Getting ready…',new:'Opening…'};
+function busyEl(){let el=document.getElementById('busyx');if(!el){el=document.createElement('div');el.id='busyx';el.setAttribute('role','status');el.innerHTML='<i></i><span></span>';document.body.appendChild(el)}return el}
+function busyStart(btn){busyEnd();const box=btn.closest('#askopts,.whoopts,.row,.plan,.menu')||btn.parentElement;BUSY={btn,box,t:Date.now()};btn.classList.add('tapped');
+  if(box)box.querySelectorAll('button,input,textarea').forEach(x=>{if(x!==btn)x.classList.add('dimx')});
+  const txt=BTXT[btn.id]||(btn.closest('#askopts')?'Thinking…':btn.dataset.plan?'Opening checkout…':'Working…');const el=busyEl();el.lastChild.textContent=txt;el.classList.add('on');
+  clearTimeout(busyStart.t);busyStart.t=setTimeout(busyEnd,25000)}
+function busyEnd(){if(!BUSY)return;BUSY.btn.classList.remove('tapped');if(BUSY.box)BUSY.box.querySelectorAll('.dimx').forEach(x=>x.classList.remove('dimx'));BUSY=null;const el=document.getElementById('busyx');if(el)el.classList.remove('on')}
+function busySay(t,e){if(!BUSY)return;if(e)return busyEnd();if(t)busyEl().lastChild.textContent=t;else if(Date.now()-BUSY.t>400)busyEnd()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.closest('#nav')||b.closest('.facegrid')||['cred','pp','sw_cam','sw_retake','whocam','upb'].includes(b.id)){if(b.id==='sw_cam'||b.id==='whocam'){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),250)}return}
+  if(b.closest('.chips')&&!b.closest('#askopts')){b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),220);return}
+  busyStart(b)},true);
+/* ===== swap face flow ===== */
+let swapTarget='me';
+async function openSwap(){if(!sel)return say('Tap the face you want to swap first.',1);openSheet('swap');$('sw_msg').textContent='';$('sw_q').textContent='Swap the '+sel.label+' with your face?';
+  const refs=FACE.length>=3?FACE:(await myFaceRefs());
+  if(refs&&refs.length){$('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=refs[0]}else showSwapNew()}
+let swI=0;const SWTXT=['Photo 1 of 3: front of your face, close up, look at the camera.','Photo 2 of 3: side of your face (turn your head to the side).','Photo 3 of 3: full body, phone about 3 ft away, head to toe.'];
+function showSwapNew(){$('sw_have').hidden=true;$('sw_new').hidden=false;swI=0;drawFaceGrid('swface',[]);$('sw_cam').textContent='📷 Take photo 1 of 3';$('sw_step').textContent=SWTXT[0]}
+$('sw_retake').onclick=()=>showSwapNew();
+$('sw_cam').onclick=()=>{const inputs=document.querySelectorAll('#swface input');if(swI>2)return;const k=swI;inputs[k].addEventListener('done',async()=>{swI=k+1;
+    if(swI<3){$('sw_cam').textContent='📷 Take photo '+(swI+1)+' of 3';$('sw_step').textContent=SWTXT[swI];return}
+    const u=faceTmp.swface.filter(Boolean);$('sw_step').textContent='Saving your face…';
+    try{const {data:{session}}=await sb.auth.getSession();const {error}=await sb.from('studio_faces').upsert({user_id:session.user.id,urls:u,updated_at:new Date().toISOString()});if(error)throw error;FACE=u;drawFaceGrid('myface',FACE);
+      $('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=u[0];$('sw_msg').textContent='Saved to your account ✓ Confirm to swap.'}catch(e){$('sw_step').textContent=errText(e)}},{once:true});inputs[k].click()};
+$('sw_yes').onclick=async()=>{const refs=FACE.length>=3?FACE:(await myFaceRefs());if(!refs)return showSwapNew();$('sheet').classList.remove('on');faceSwap(refs,'the user')};
+$('sw_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return;faceSwap(w.refs,w.kind==='me'?'the user':'this person (face close-ups and a full-body photo)')};
 </script>
 </body>
 </html>
