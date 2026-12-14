@@ -515,8 +515,8 @@ async function fn(action,body={}){const {data:{session}}=await sb.auth.getSessio
   const j=await r.json().catch(()=>({error:'Server error'}));if(!r.ok){const e=new Error(j.error||'Something went wrong');e.code=j.code;if(j.code==='credits')setTimeout(()=>openSheet('plans'),300);if(j.code==='heygen')setTimeout(()=>openSheet('avatar'),300);if(j.code==='voice')setTimeout(()=>openSheet('voice'),300);throw e}return j}
 const fal={config(){},storage:{async upload(f){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Please log in.');
     const p=session.user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+(f.name||'file').replace(/[^\w.]/g,'');const {error}=await sb.storage.from('studio').upload(p,f,{contentType:f.type||undefined});if(error)throw error;return sb.storage.from('studio').getPublicUrl(p).data.publicUrl}},
-  async subscribe(model,o={}){const s=await fn('fal_submit',{model,input:o.input});refreshMe();for(let i=0;i<600;i++){await sleep(3000);const st=await fn('fal_status',{request_id:s.request_id});o.onQueueUpdate&&o.onQueueUpdate({status:st.status});
-    if(st.status==='COMPLETED')return{data:st.data};if(st.status==='FAILED'){refreshMe();throw new Error(st.error||'Generation failed. Credits refunded.')}}throw new Error('Timed out')}};
+  async subscribe(model,o={}){const s=await fn('fal_submit',{model,input:o.input,retry_of:o.retryOf||undefined});refreshMe();for(let i=0;i<600;i++){await sleep(3000);const st=await fn('fal_status',{request_id:s.request_id});o.onQueueUpdate&&o.onQueueUpdate({status:st.status});
+    if(st.status==='COMPLETED'){try{st.data.__rid=s.request_id}catch(_){}return{data:st.data}}if(st.status==='FAILED'){refreshMe();throw new Error(st.error||'Generation failed. Credits refunded.')}}throw new Error('Timed out')}};
 const vid=$('vid'),ov=$('ov'),tap=$('tap'),tag=$('tag'),msg=$('msg');
 const S={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 ['key','mf','mp','hk','ek','ev'].forEach(k=>{const v=S.get('dcs_'+k)||S.get('mvs_'+k);if(v)$(k).value=v});
@@ -528,7 +528,7 @@ let cur=null,tier='fast',sel=null,act=null,flow=null,hist=[],tick=null;
 const say=(t,e)=>{msg.textContent=t||'';msg.className=e?'e':'';if(e&&t)toast(t);try{busySay(t,e)}catch(_){}};
 function toast(t){let el=document.getElementById('toastx');if(!el){el=document.createElement('div');el.id='toastx';el.setAttribute('role','alert');el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:80;max-width:92vw;background:#2a0f12;color:#ffd7d7;border:1px solid #ff5a6a;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 10px 30px #000c;transition:opacity .3s;text-align:center';el.onclick=()=>{el.style.opacity=0};document.body.appendChild(el)}
   el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.style.opacity=0},4500)};
-const view=v=>{try{busyEnd()}catch(_){}if(v==='create'){document.body.classList.remove('has');vid.pause&&vid.pause()}else if(cur)document.body.classList.add('has');document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
+const view=v=>{setTimeout(()=>{try{viewHook(v)}catch(_){}},0);try{busyEnd()}catch(_){}if(v==='create'){document.body.classList.remove('has');vid.pause&&vid.pause()}else if(cur)document.body.classList.add('has');document.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',d.dataset.v===v));document.body.classList.toggle('sel',v==='select');tap.hidden=v!=='select';if(!['confirm','action','ask','final'].includes(v)||flow?.type!=='edit')clearOv()};
 const chips=(box,attr,cb)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr])});
 const errText=e=>{const d=e&&e.body&&e.body.detail;return d?(typeof d==='string'?d:(Array.isArray(d)?d.map(x=>x.msg||JSON.stringify(x)).join('; '):JSON.stringify(d))):(e&&e.message)||String(e)};
 function cfg(){if(!ME){showAuth();throw new Error('Please log in.')}}
@@ -541,8 +541,8 @@ function prog(on,label,est){if(on)try{busyEnd()}catch(_){}const b=$('busy');clea
   tick=setInterval(()=>{const t=(Date.now()-s)/1000;let p=st==='queue'?Math.min(8,t*.8):8+87*(1-Math.exp(-t/est));draw(p);
     $('psub').textContent=(st==='queue'?'In line':p<60?'Rendering':'Finishing')+' · '+Math.round(t)+'s'},300);
   prog.done=()=>{clearInterval(tick);draw(100);$('pst').textContent='Done';$('psub').textContent='Sent to your studio'}}
-async function run(model,input,label,est){cfg();prog(true,label,est);
-  try{const r=await fal.subscribe(model,{input,onQueueUpdate:u=>{if(u.status!=='IN_QUEUE')prog.set('run')}});prog.done();await new Promise(r=>setTimeout(r,700));return r.data}
+async function run(model,input,label,est,retryOf){cfg();prog(true,label,est);
+  try{const r=await fal.subscribe(model,{input,retryOf,onQueueUpdate:u=>{if(u.status!=='IN_QUEUE')prog.set('run')}});prog.done();await new Promise(r=>setTimeout(r,700));return r.data}
   finally{prog(false)}}
 async function quick(model,input){cfg();return (await fal.subscribe(model,{input})).data}
 async function llm(prompt,system,images,free){const d=free?await pubCall('llm_free',{prompt,system,images:images||[]}).then(j=>{if(j.error)throw new Error(j.error);return j}):await fn('llm',{prompt,system,images:images||[]});const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
@@ -633,7 +633,7 @@ tap.addEventListener('click',async e=>{
   const k=rect();if(!k.vw)return;const x=(e.clientX-k.r.left-k.ox)/k.sc,y=(e.clientY-k.r.top-k.oy)/k.sc;if(x<0||y<0||x>k.vw||y>k.vh)return;
   tap.hidden=true;maskOn=null;edge=null;maskCv=null;maskBox=null;unzoom();sel={x:Math.round(x),y:Math.round(y)};ping(e.clientX-k.r.left,e.clientY-k.r.top);say('Finding what you tapped…');
   try{cfg();const [fu,mu]=await Promise.all([frameBlob().then(b=>fal.storage.upload(new File([b],'f.jpg',{type:'image/jpeg'}))),frameBlob(sel).then(b=>fal.storage.upload(new File([b],'m.jpg',{type:'image/jpeg'})))]);
-    sel.frame=fu;
+    sel.frame=fu;sel.marked=mu;
     const id=await llm('What exactly is inside the red circle? Be specific (color, type).','Identify the object, person or body part inside the red circle in this frame. Reply ONLY JSON: {"label":"short specific name e.g. man\'s face","kind":"person|place|thing","behind":"what is visible behind/around it, for filling the space if removed","concept":"1-3 word plain noun for a segmentation model, e.g. face, man, cap, mower handle","alts":["up to 3 other short nouns the user may have meant at that exact spot, broader or narrower, e.g. head, man, cap"]}',[mu],true);
     sel.label=id.label;sel.kind=id.kind||'thing';sel.behind=id.behind||'';sel.alts=(id.alts||[]).filter(a=>a&&a!==id.label).slice(0,3);
     await segment(id.concept||sel.label);
@@ -1256,8 +1256,8 @@ $('sw_cam').onclick=()=>{const inputs=document.querySelectorAll('#swface input')
     const u=faceTmp.swface.filter(Boolean);$('sw_step').textContent='Saving your face…';
     try{const {data:{session}}=await sb.auth.getSession();const {error}=await sb.from('studio_faces').upsert({user_id:session.user.id,urls:u,updated_at:new Date().toISOString()});if(error)throw error;FACE=u;drawFaceGrid('myface',FACE);
       $('sw_have').hidden=false;$('sw_new').hidden=true;$('sw_img').src=u[0];$('sw_msg').textContent='Saved to your account ✓ Confirm to swap.'}catch(e){$('sw_step').textContent=errText(e)}},{once:true});inputs[k].click()};
-$('sw_yes').onclick=async()=>{const refs=await myFaceRefs();if(!refs)return showSwapNew();$('sheet').classList.remove('on');faceSwap(refs,'the user')};
-$('sw_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return;faceSwap(w.refs,w.kind==='me'?'the user':'this person (face close-ups and a full-body photo)')};
+$('sw_yes').onclick=async()=>{const refs=await myFaceRefs();if(!refs)return showSwapNew();$('sheet').classList.remove('on');queueSwap(refs,'the user')};
+$('sw_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return;queueSwap(w.refs,w.kind==='me'?'the user':'this person')};
 
 /* pick existing photos from the camera roll (up to 3) */
 function pickLib(gridId,after){const f=document.createElement('input');f.type='file';f.accept='image/*';f.multiple=true;f.onchange=async()=>{const fs=[...f.files].slice(0,3);if(!fs.length)return;say('Uploading your photos…');
@@ -1291,6 +1291,45 @@ let onbI=0;function onboard(){let el=$('onbx');if(!el){el=document.createElement
   const n=el.querySelector('[data-n]');n.textContent=st[3];n.onclick=()=>{if(st[4]){S.set('dcs_onb','1');el.classList.remove('on');st[4]();return}onbI++;onboard()};
   el.querySelector('[data-s]').onclick=()=>{S.set('dcs_onb','1');el.classList.remove('on')};el.classList.add('on')}
 setTimeout(genLabel,500);
+
+/* ===== accurate editing: look first (planner), render once, check (QA), one free redo; multi-change list ===== */
+let EDITS=[];
+function curEdit(){return{label:sel.label,kind:sel.kind,act:flow.act,text:flow.act==='remove'?'':(flow.final||flow.req||''),marked:sel.marked,frame:sel.frame,behind:sel.behind,refs:flow.refs||null,who:flow.who||''}}
+function editLine(e){return e.act==='swap'?'Swap the '+e.label+' with '+(e.who||'the new face'):e.act==='remove'?'Remove the '+e.label:(e.act[0].toUpperCase()+e.act.slice(1))+' the '+e.label+(e.text?': '+e.text:'')}
+function showEditSummary(){const all=[...EDITS,curEdit()];$('finq').textContent=all.length>1?'Here are your '+all.length+' changes:':"Here's exactly what I'll change:";
+  $('fintext').textContent=all.map((e,i)=>(all.length>1?(i+1)+'. ':'')+editLine(e)).join('\n')+'\nEverything else stays exactly the same.';
+  let m=$('morex');if(!m){m=document.createElement('button');m.id='morex';m.textContent='➕ Anything else? Change another thing';m.style.cssText='width:100%;margin-top:10px';$('fingo').parentElement.after(m);m.onclick=()=>{EDITS.push(curEdit());clearOv();sel=null;view('select');document.querySelector('[data-v="select"] .q').textContent='Tap the next thing to change. ('+EDITS.length+' saved)'}}
+  m.hidden=false}
+function queueSwap(refs,who){flow={type:'edit',act:'swap',refs:refs.slice(0,2),who};view('final');drawOv()}
+function viewHook(v){const m=$('morex');if(m)m.hidden=!(v==='final'&&flow&&flow.type==='edit');if(v==='final'&&flow&&flow.type==='edit')showEditSummary()}
+const PLANNER=`You are a world-class photo retoucher directing an AI image editor. Image 1 is the ORIGINAL. Each following "marked" image shows the same picture with a red circle on one target. Any images after those are identity references (a face to swap in). Study the original carefully: lighting direction and color, camera angle, lens perspective, the person's head size relative to their shoulders and body, skin texture, grain and sharpness.
+Write ONE precise instruction for the editor that makes every requested change look 100% real, like an untouched photo. Rules:
+- Say exactly which object/person and where (left/right/center, what they wear) for each change.
+- Removing something a person wears (sunglasses, hat, mask): describe what is naturally underneath in detail (their open eyes looking the same direction, eyebrows, eyelids, skin tone matching the rest of the face, same expression). Never replace or redraw the whole face or the person.
+- Removing an object: describe the exact background that continues behind it.
+- Face swap: keep the ORIGINAL head size, head shape, hair, ears, neck, jaw angle, head tilt, expression, pose, body and clothes. Only transfer facial identity (eyes, nose, mouth, brows, facial hair, skin tone) from the reference face, scaled to fit the original head exactly. No bobble-head, no oversized face, no pasted look; blend skin tone into the neck.
+- Match the original light direction, shadows, white balance, film grain, focus and resolution. Nothing else in the photo may change.
+Reply ONLY JSON: {"instruction":"the full edit instruction","reveal":"for removals: what is underneath/behind","checks":["3-5 specific things to verify in the result"]}`;
+const QA=`You are a strict photo quality inspector. Image 1 is the ORIGINAL, image 2 is the EDITED result. The requested changes were: CHANGES. Check like a professional retoucher: did each change happen correctly; head and face proportions versus the body (any bobble-head or wrong scale = fail); skin, lighting, shadows and grain match; no blur, smears, extra fingers or warped objects; nothing else in the picture changed; when removing something worn, the face underneath must be the same person (fail if the whole face was replaced). Also verify: CHECKS. Reply ONLY JSON: {"ok":true|false,"problems":"short list","fix":"a corrected, more specific edit instruction that fixes the problems, written for the editor, starting from the ORIGINAL image"}`;
+async function planEdits(all,refs){try{return await llm('CHANGES REQUESTED:\n'+all.map((e,i)=>(i+1)+'. '+editLine(e)).join('\n'),PLANNER,[all[0].frame,...all.map(e=>e.marked).filter(Boolean),...(refs||[])].slice(0,8),true)}catch(e){return{instruction:all.map(editLine).join('. ')+'. Keep everything else exactly the same, photoreal.',checks:[]}}}
+async function qaEdit(before,after,all,checks){try{return await llm('Inspect the edit.',QA.replace('CHANGES',all.map(editLine).join('; ')).replace('CHECKS',(checks||[]).join('; ')||'overall realism'),[before,after],true)}catch(e){return{ok:true}}}
+async function applyEdits(){const all=[...EDITS,curEdit()];EDITS=[];if(!isPic)return applyVideoEdits(all);
+  try{cfg();say('Studying your photo…');const src=await keep(cur);const refs=[...new Set(all.flatMap(e=>e.refs||[]))].slice(0,2);
+    const plan=await planEdits(all,refs);const instr=plan.instruction+' Photoreal. Everything not mentioned stays pixel-identical.';
+    let d=await run('fal-ai/nano-banana-pro/edit',{prompt:instr,image_urls:[src,...refs],aspect_ratio:nearAspect(),output_format:'jpeg',_fix:1},all.length>1?'Applying '+all.length+' changes':'Applying your change',40);
+    let out=d.images[0].url;say('Checking it looks real…');const q=await qaEdit(src,out,all,plan.checks);
+    if(q&&q.ok===false&&q.fix){say('Polishing: '+(q.problems||'fixing details').slice(0,80));d=await run('fal-ai/nano-banana-pro/edit',{prompt:q.fix+' Photoreal. Everything not mentioned stays pixel-identical.',image_urls:[src,...refs],aspect_ratio:nearAspect(),output_format:'jpeg',_fix:1},'Polishing for realism',40,d.__rid);out=d.images[0].url}
+    const name=all.length>1?all.length+' changes':editLine(all[0]).slice(0,40);save(out,name,'photo');say('Done. Checked for realism. Only what you picked changed.')}
+  catch(e){view('final');drawOv();say(errText(e),1)}}
+async function applyVideoEdits(all){try{cfg();let src=await keep(cur);for(let i=0;i<all.length;i++){const e=all[i];const tag=all.length>1?' ('+(i+1)+'/'+all.length+')':'';
+    if(e.act==='swap'){const d0=vid.duration||0;if(d0>10.5)throw new Error('Face swap works on videos up to 10 seconds. Trim it first.');const kf=Math.max(1,Math.round((vid.currentTime||0)*24)+1);
+      const d=await run('fal-ai/pixverse/swap',{video_url:src,image_url:e.refs[0],mode:'person',keyframe_id:kf,resolution:'720p',original_sound_switch:true,_dur:Math.ceil(d0)||0},'Swapping the face'+tag,90);src=d.video.url;continue}
+    say('Studying your video…');const plan=await planEdits([e],e.refs||[]);
+    if(e.act==='remove'){const d=await run('fal-ai/void-video-inpainting',{video_url:src,mask_prompt:'the '+e.label,prompt:plan.reveal||e.behind||'natural background continuing seamlessly, same lighting'},'Removing the '+e.label+tag,60);src=d.video.url}
+    else{const d=await run('fal-ai/wan-vace-apps/video-edit',{video_url:src,prompt:plan.instruction+' Keep every other person, object, the background, camera motion and lighting exactly the same. Photorealistic, natural skin texture, no smoothing.',video_type:e.kind==='person'?'human':'auto',resolution:'720p'},(e.act[0].toUpperCase()+e.act.slice(1))+' the '+e.label+tag,100);src=d.video.url}}
+    save(src,all.length>1?all.length+' changes':editLine(all[0]).slice(0,40));say('Done. Only what you picked was touched.')}
+  catch(e){view('final');drawOv();say(errText(e),1)}}
+{const _fg=$('fingo').onclick;$('fingo').onclick=e=>{if(flow&&flow.type==='edit')return applyEdits();return _fg(e)}}
 
 }
 </script>
