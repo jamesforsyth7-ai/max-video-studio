@@ -310,7 +310,7 @@ body.rendering #pbar{width:280px}
 <div id="hg_list"></div><label for="hg_av">Or paste your avatar ID</label><input id="hg_av" placeholder="Avatar / look ID"><div class="row"><button id="hg_save">Use this avatar</button></div></div>
 <div class="sv" data-s="who"><p class="q">Who's in it?</p>
 <div class="whoopts"><button data-w="me">🙋 Me</button><button data-w="ai">🤖 Random AI person</button><button data-w="other">👤 Someone else</button><button data-w="none">🌿 No person</button></div>
-<div id="whoother" hidden><p class="stp">Upload 3 clear photos of their face: front, left side, right side.</p><div class="facegrid" id="otherface"></div>
+<div id="whoother" hidden><p class="stp">Take 3 photos of them: <b>1)</b> front of the face, close up <b>2)</b> side of the face <b>3)</b> full body, standing about 3 ft away. Good light, no sunglasses or hat.</p><div class="row" style="margin-top:0"><button class="p" id="whocam">📷 Take the 3 photos</button></div><p class="stp" id="camstep"></p><div class="facegrid" id="otherface"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx)"><input type="checkbox" id="whoperm" style="width:auto;margin-top:3px"> I have this person's permission to use their face.</label>
 <div class="row"><button class="p" id="whogo">Continue</button></div></div><p class="stp" id="whomsg"></p></div>
 <div class="sv" data-s="voice"><p class="q">Clone your voice</p>
@@ -656,7 +656,7 @@ $('back').onclick=()=>{view('confirm');drawOv()};
 chips($('act'),'a',a=>{act=a;const t=$('instr');t.hidden=a==='remove';t.placeholder={change:'How should it change? e.g. make it a green Lawn to the Max polo',replace:'Replace it with… e.g. a red wheelbarrow full of mulch',enhance:'What to improve? e.g. sharper, more realistic, richer color'}[a]||''});
 $('go').onclick=()=>{if(!act)return say('Pick Remove, Change, Replace or Enhance.',1);const ins=$('instr').value.trim();
   if(act==='remove'){flow={type:'edit',act,req:'remove it'};$('fintext').textContent='Remove the '+sel.label+' from the whole video and fill the space with '+(sel.behind||'the natural background')+'. Nothing else changes.';flow.final='';view('final');drawOv();return}
-  if(/\b(my|me)\b.*\bface\b|\bface\b.*\b(mine|me)\b/i.test(ins)){$('fs_me').click();return}if(act!=='enhance'&&!ins)return say('Describe what you want, or tap Put my face below.',1);flow={type:'edit',act,req:ins||'make it look more real and detailed'};hist=[];step()};
+  if(/\b(my|me)\b.*\bface\b|\bface\b.*\b(mine|me)\b/i.test(ins)){$('fs_me').click();return}if(act!=='enhance'&&!ins){const t=$('instr');t.hidden=false;t.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>t.focus(),300);t.style.outline='2px solid #ff5a6a';setTimeout(()=>t.style.outline='',2500);return say(act==='replace'?'Type what to replace it with in the box (e.g. a red wheelbarrow), then tap Continue.':'Type how it should change in the box, then tap Continue.',1)}flow={type:'edit',act,req:ins||'make it look more real and detailed'};hist=[];step()};
 
 async function maskFile(){if(!maskOn)throw new Error("Couldn't isolate that — tap it again near the middle.");const {on,W,H}=maskOn,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),id=g.createImageData(W,H),R=Math.max(3,Math.round(Math.max(W,H)/220));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0;if(on[y*W+x])v=1;else{for(let dy=-R;dy<=R&&!v;dy+=R)for(let dx=-R;dx<=R&&!v;dx+=R){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<H&&xx>=0&&xx<W&&on[yy*W+xx])v=1}}const j=(y*W+x)*4,c8=v?255:0;id.data[j]=id.data[j+1]=id.data[j+2]=c8;id.data[j+3]=255}
@@ -736,7 +736,7 @@ function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
     const p=document.createElement('p');p.textContent='"'+s.text+'"';c.append(h,p);
     if(s.type==='broll'){const ta=document.createElement('textarea');ta.rows=2;ta.value=s.prompt;ta.oninput=()=>{s.prompt=ta.value;s.clip=null};c.appendChild(ta);
       const lab=document.createElement('label');lab.textContent='Character'+(s.suggest?' (suggested for this shot)':'');lab.style.cssText='display:block;font-size:13px;color:var(--dim);margin:10px 0 6px';c.appendChild(lab);
-      const ch=document.createElement('div');ch.className='chips';[['none','None'],['me','Me'],['upload','Someone else'],['ai','AI-made']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;if(s.char===v)b.className='on';b.onclick=()=>{if(v==='me'&&FACE.length<3){$('wiz').classList.remove('on');openSheet('avatar');say('Add your 3 face photos first so you show up in your ads.',1);return}s.char=v;s.clip=null;drawShots()};ch.appendChild(b)});c.appendChild(ch);
+      const ch=document.createElement('div');ch.className='chips';[['none','None'],['me','Me'],['upload','Someone else'],['ai','AI-made']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;if(s.char===v)b.className='on';b.onclick=async()=>{if(v==='me'&&!(await myFaceRefs())){$('wiz').classList.remove('on');openSheet('avatar');say('Add your 3 face photos (or link your HeyGen avatar) first so you show up in your ads.',1);return}s.char=v;s.clip=null;drawShots()};ch.appendChild(b)});c.appendChild(ch);
       if(s.char==='upload'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.marginTop='8px';f.onchange=async()=>{try{cfg();s.charUrl=await fal.storage.upload(f.files[0]);lab.textContent='Character uploaded ✓'}catch(e){alertw(errText(e))}};c.appendChild(f)}
       if(s.char==='ai'){const d=document.createElement('input');d.style.marginTop='8px';d.placeholder='Describe them: e.g. friendly crew member, 25, green polo';d.value=s.charDesc;d.oninput=()=>{s.charDesc=d.value;s.charUrl=null};c.appendChild(d)}}
     box.appendChild(c)});
@@ -761,7 +761,7 @@ async function heygenClip(audioUrl){return heygenRender(audioUrl,'9:16')}
 const charCache={};
 async function brollClip(s,d){let char=s.char==='upload'?s.charUrl:null;
   if(s.char==='ai'){const key=s.charDesc||'friendly young landscaper in green polo';char=charCache[key]||(charCache[key]=await realPhoto('candid real photo, front-facing, natural light, plain outdoor background: '+key+'. Natural skin texture, shot on iPhone 15 Pro.','3:4',[],'Making your character'))}
-  const refs=[...(char?[char]:[]),...((W.research&&W.research.refs)||[]).map(r=>r.url)];const faces=s.char==='me'?FACE:[];
+  const refs=[...(char?[char]:[]),...((W.research&&W.research.refs)||[]).map(r=>r.url)];const faces=s.char==='me'?((await myFaceRefs())||[]):[];
   const still=W.style==='neon'?s.prompt+'. 3D animated motion graphics, cinematic.':s.prompt+(char?' The person must look exactly like the person in the first reference image.':'');
   const key=await realPhoto(still,'9:16',refs,'B-roll first frame',faces);
   const r=await quick('fal-ai/kling-video/v2.5-turbo/pro/image-to-video',{image_url:key,prompt:(s.motion||'natural real-time movement, subtle handheld camera')+'. Normal speed, no slow motion. Keep everything exactly as in the image.',duration:d<=5?'5':'10',negative_prompt:'slow motion, morphing, warping, cartoon'+(W.style==='street'?', cgi, animation':'')+', oversaturated'});return r.video.url}
@@ -1162,15 +1162,15 @@ drawLib();view('create');
 /* ===== who's in it + face photos (saved to account) ===== */
 let FACE=[];const WHO_TXT={me:'the user themself - their real face comes from reference photos.',other:'a specific real person whose face comes from reference photos.',ai:'a realistic random AI-generated person (not a real or famous person).',none:'NO people at all.'};
 async function loadFace(){try{const {data:{session}}=await sb.auth.getSession();if(!session)return;const {data}=await sb.from('studio_faces').select('urls').eq('user_id',session.user.id).maybeSingle();FACE=(data&&data.urls)||[];drawFaceGrid('myface',FACE)}catch(e){}}
-const ANG=['Front','Left side','Right side'];const faceTmp={myface:[],otherface:[]};
-function drawFaceGrid(id,urls){const g=$(id);if(!g)return;faceTmp[id]=[...(urls||[])];g.innerHTML='';ANG.forEach((a,i)=>{const l=document.createElement('label');const u=faceTmp[id][i];if(u){l.style.backgroundImage='url("'+u+'")';l.textContent=''}else l.textContent='+ '+a;
-  const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;l.textContent='Uploading…';try{const nu=await fal.storage.upload(f.files[0]);faceTmp[id][i]=nu;l.style.backgroundImage='url("'+nu+'")';l.textContent=''}catch(e){l.textContent='Try again'}};l.appendChild(f);g.appendChild(l)})}
+const ANG=['Front','Left side','Right side'],ANG_OTHER=['Front of face','Side of face','Full body (3 ft)'];const faceTmp={myface:[],otherface:[]};
+function drawFaceGrid(id,urls){const g=$(id);if(!g)return;faceTmp[id]=[...(urls||[])];g.innerHTML='';(id==='otherface'?ANG_OTHER:ANG).forEach((a,i)=>{const l=document.createElement('label');const u=faceTmp[id][i];if(u){l.style.backgroundImage='url("'+u+'")';l.textContent=''}else l.textContent='+ '+a;
+  const f=document.createElement('input');f.type='file';f.accept='image/*';if(id==='otherface')f.setAttribute('capture','environment');f.dataset.i=i;f.onchange=async()=>{if(!f.files[0])return;l.textContent='Uploading…';try{const nu=await fal.storage.upload(f.files[0]);faceTmp[id][i]=nu;l.style.backgroundImage='url("'+nu+'")';l.textContent='';f.dispatchEvent(new Event('done'))}catch(e){l.textContent='Try again'}};l.appendChild(f);g.appendChild(l)})}
 $('face_save').onclick=async()=>{const u=faceTmp.myface.filter(Boolean);if(u.length<3)return $('face_msg').textContent='Add all 3 photos: front, left side and right side.';try{const {data:{session}}=await sb.auth.getSession();const {error}=await sb.from('studio_faces').upsert({user_id:session.user.id,urls:u,updated_at:new Date().toISOString()});if(error)throw error;FACE=u;$('face_msg').textContent='Saved ✓ You\'ll show up when you pick "Me".'}catch(e){$('face_msg').textContent=errText(e)}};
 let whoRes=null;
 function askWho(){return new Promise(res=>{whoRes=res;$('whoother').hidden=true;$('whomsg').textContent='';$('whoperm').checked=false;drawFaceGrid('otherface',[]);openSheet('who')})}
 function whoDone(v){const r=whoRes;whoRes=null;$('sheet').classList.remove('on');if(r)r(v)}
 document.querySelectorAll('.whoopts button').forEach(b=>b.onclick=()=>{const w=b.dataset.w;
-  if(w==='me'){if(FACE.length<3){const r=whoRes;whoRes=null;if(r)r(null);openSheet('avatar');say('Add your 3 face photos first, then hit Generate again.',1);return}return whoDone({kind:'me',refs:FACE})}
+  if(w==='me'){myFaceRefs().then(refs=>{if(!refs){const r=whoRes;whoRes=null;if(r)r(null);openSheet('avatar');say('Add your 3 face photos (or link your HeyGen avatar) first, then hit Generate again.',1);return}whoDone({kind:'me',refs})});return}
   if(w==='other'){$('whoother').hidden=false;return}whoDone({kind:w,refs:[]})});
 $('whogo').onclick=()=>{const u=faceTmp.otherface.filter(Boolean);if(u.length<3)return $('whomsg').textContent='Add all 3 photos: front, left side and right side.';if(!$('whoperm').checked)return $('whomsg').textContent='Please confirm you have their permission.';whoDone({kind:'other',refs:u})};
 {const _sv=$('sheet').onclick;$('sheet').onclick=e=>{if(e.target.id==='sheet'&&whoRes){const r=whoRes;whoRes=null;r(null)}_sv&&_sv(e)}}
@@ -1187,11 +1187,23 @@ async function faceSwap(refs,whoTxt){if(!isPic)return faceSwapVideo(refs);
   const lb=sel.label;try{cfg();const src=await keep(cur);
   const d=await run('fal-ai/nano-banana-pro/edit',{prompt:'Edit the FIRST image only. Replace the face of the person ('+lb+') with the face of '+whoTxt+' shown in the other reference images (front and side views). Match their exact identity: face shape, skin tone, eyes, nose, mouth, hairline, facial hair and age, 100% true to life, no beautifying or smoothing. Keep everything else in the first image exactly the same: head angle, expression, pose, body, hands, clothes, accessories, lighting, shadows, background, framing and photo grain.',image_urls:[src,...refs.slice(0,3)],aspect_ratio:nearAspect(),output_format:'jpeg'},'Swapping the face',40);
   save(d.images[0].url,'Face swap: '+lb,'photo');say('Done. Face swapped, everything else kept the same.')}catch(e){view('action');drawOv();say(errText(e),1)}}
-$('fs_me').onclick=()=>{if(FACE.length<3){openSheet('avatar');return say('Add your 3 face photos first, then tap Put my face again.',1)}faceSwap(FACE,'the user')};
-$('fs_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return say('Pick Me or Someone else to swap a face.',1);faceSwap(w.refs,w.kind==='me'?'the user':'this person')};
+$('fs_me').onclick=async()=>{const refs=await myFaceRefs();if(!refs){openSheet('avatar');return say('Add your 3 face photos (or link your HeyGen avatar) first, then tap Put my face again.',1)}faceSwap(refs,'the user')};
+$('fs_other').onclick=async()=>{const w=await askWho();if(!w||!w.refs.length)return say('Pick Me or Someone else to swap a face.',1);faceSwap(w.refs,w.kind==='me'?'the user':'this person (face close-ups and a full-body photo)')};
 
 /* make wizard alerts visible too */
 {const _aw=alertw;alertw=function(t){_aw(t);if(t)toast(t)}}
+
+/* "Me" = saved face photos; if none, the user's linked HeyGen avatar photo */
+let HGFACE=null;
+async function myFaceRefs(){if(FACE.length>=3)return FACE;if(HGFACE)return[HGFACE];
+  try{if(ME&&ME.heygen&&ME.avatar_id){say('Getting your HeyGen avatar…');const j=await fn('heygen_avatars');say('');const it=(j.items||[]).find(x=>x.id===ME.avatar_id)||(j.items||[])[0];if(it&&it.image){HGFACE=it.image;return[HGFACE]}}}catch(e){say('')}
+  return null}
+/* someone else: guided camera, one photo per tap */
+let camI=0;const CAMTXT=['Photo 1 of 3: front of their face, close up, looking at the camera.','Photo 2 of 3: side of their face (turn their head to the side).','Photo 3 of 3: full body, standing about 3 ft away, head to toe.'];
+function camNext(){const inputs=document.querySelectorAll('#otherface input');if(camI>2){$('camstep').textContent='All 3 photos added ✓ Tick the box and tap Continue.';$('whocam').textContent='📷 Retake photos';camI=0;return}
+  $('camstep').textContent=CAMTXT[camI];const inp=inputs[camI];const k=camI;inp.addEventListener('done',()=>{camI=k+1;$('whocam').textContent=camI>2?'✓ Done':'📷 Take photo '+(camI+1)+' of 3';$('camstep').textContent=camI>2?'All 3 photos added ✓ Tick the box and tap Continue.':CAMTXT[camI];if(camI>2)camI=3},{once:true});inp.click()}
+$('whocam').onclick=()=>{if(camI>2)camI=0;camNext()};
+{const _aw2=askWho;askWho=function(){camI=0;const p=_aw2();setTimeout(()=>{$('camstep').textContent='';$('whocam').textContent='📷 Take the 3 photos'},0);return p}}
 </script>
 </body>
 </html>
