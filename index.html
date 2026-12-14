@@ -116,6 +116,13 @@ body.pgopen{overflow:hidden;height:100dvh}
 .cst{font-family:Georgia,serif;font-size:24px;margin:0}.ctm{color:var(--dim);margin:0 0 16px}
 .endc{background:#d93a3a!important;border-color:#d93a3a!important;color:#fff!important}
 
+
+.adcard{display:grid;gap:2px;text-align:left;min-height:64px;padding:12px 16px;border-radius:18px;border:1px solid transparent!important;background:linear-gradient(#10201a,#0e1a20) padding-box,conic-gradient(from var(--a,0deg),#34d888,#7de8ff,#e8bf62,#34d888) border-box!important;animation:spinb 6s linear infinite}
+.adcard b{font-size:17px;color:#fff3c9}.adcard small{color:#9fd8c3;font-size:13px}
+.pinc{list-style:none;padding:0;margin:6px 0 10px;font-size:13px;color:#cfd8d3}.pinc li{margin:3px 0}.pinc li::before{content:'✓ ';color:#34d888}
+.wdesc{font-size:13px;color:var(--dim);margin:10px 0 0}
+.chipsP{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.chipsP button{min-height:38px;font-size:13px;border-radius:999px}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px)}
 button{font:700 16px Manrope,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--ln);border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;transition:transform .12s}
@@ -201,10 +208,10 @@ body.rendering #pbar{width:280px}
 <div data-v="create">
 <div class="chips" id="mode" style="margin-bottom:10px"><button data-m="scene" class="on">Scene</button><button data-m="avatar">Me talking</button><button data-m="photo">Photo</button></div>
 <div id="avf" hidden>
-<div class="chips" id="goal" style="margin-bottom:8px"><button data-g="local" class="on">Local service ad</button><button data-g="online">Online · Dream Chase</button></div>
+<div class="chips" id="goal" style="margin-bottom:8px"><button data-g="local" class="on">Local service ad</button><button data-g="online">Online / app</button></div>
 <div class="chips" id="look" hidden><button data-l="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-l="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div>
 <div class="chips" id="fmt" style="margin-top:8px"><button data-f="9:16" class="on">Vertical 9:16</button><button data-f="16:9">Wide 16:9</button></div>
-<p style="margin:8px 0 0;font-size:13px;color:var(--dim)">Face: your HeyGen twin · Voice: your ElevenLabs clone</p>
+<p id="mtstat" style="margin:8px 0 0;font-size:13px;color:var(--dim)"></p>
 </div>
 <textarea id="prompt" rows="3" placeholder="What do you want to see? e.g. my crew laying fresh mulch at a nice house in Douglasville"></textarea>
 <div class="chips" id="tier" style="margin-top:10px"><button data-t="fast" class="on">Fast</button><button data-t="pro">Premium</button></div>
@@ -263,7 +270,7 @@ body.rendering #pbar{width:280px}
 </style>
 <h3>Your renders</h3>
 <div id="lib"></div>
-<p id="libe">Nothing yet. Your videos show up here.</p>
+<p id="libe">Nothing yet. Tip: start with a Photo (8 credits) to see the realism, then build your first ad.</p>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:45;background:#000b;display:none;align-items:flex-end;justify-content:center}
@@ -317,7 +324,7 @@ body.rendering #pbar{width:280px}
 <div id="dots"></div>
 <div id="wb">
 <div class="wp" data-p="purpose"><p class="q">What's this video for?</p>
-<div class="chips" id="w_purpose"><button data-x="ad" class="on">Ad</button><button data-x="content">Content</button><button data-x="other">Other</button></div></div>
+<div class="chips" id="w_purpose"><button data-x="ad" class="on">Ad</button><button data-x="content">Content</button><button data-x="other">Other</button></div><p class="wdesc"><b>Ad:</b> built to get calls, sales or sign-ups — we ask about your goal, client and platform.<br><b>Content:</b> daily posts that grow your audience.<br><b>Other:</b> promos, invites, explainers — anything else.</p></div>
 
 <div class="wp" data-p="goal"><p class="q">What's the goal?</p>
 <div class="chips" id="w_goal"><button data-x="leads" class="on">Leads / calls</button><button data-x="sales">Sales</button><button data-x="followers">Followers</button><button data-x="signups">App sign-ups</button></div>
@@ -325,12 +332,12 @@ body.rendering #pbar{width:280px}
 <div class="chips" id="w_plat"><button data-x="meta" class="on">Meta</button><button data-x="tiktok">TikTok</button><button data-x="instagram">Instagram</button><button data-x="shorts">YouTube Shorts</button></div></div>
 
 <div class="wp" data-p="market"><p class="q">Who are we selling to?</p>
-<label for="w_city">City / market</label><input id="w_city" placeholder="Douglasville, GA">
-<label for="w_client">Ideal client</label><input id="w_client" placeholder="Busy homeowners 35-60 with nice homes">
-<label for="w_pers">Their personality</label><input id="w_pers" placeholder="Value their time, want it done right, hate chasing contractors">
-<label for="w_diff">What makes you different</label><input id="w_diff" placeholder="Show up on time, done in one day, young hungry crew">
-<label for="w_offer">Offer (optional)</label><input id="w_offer" placeholder="15% off this month">
-<label for="w_brand">Business name</label><input id="w_brand" placeholder="Lawn to the Max"></div>
+<label for="w_city">City / market</label><input id="w_city" placeholder="e.g. your city or area">
+<label for="w_client">Ideal client</label><input id="w_client" placeholder="e.g. busy homeowners 35-60">
+<label for="w_pers">Their personality</label><input id="w_pers" placeholder="e.g. value their time, want it done right">
+<label for="w_diff">What makes you different</label><input id="w_diff" placeholder="e.g. on time, done in one day">
+<label for="w_offer">Offer (optional)</label><input id="w_offer" placeholder="e.g. 15% off this month">
+<label for="w_brand">Business name</label><input id="w_brand" placeholder="Your business name"></div>
 
 <div class="wp" data-p="style"><p class="q">Editing style</p>
 <div class="chips" id="w_style"><button data-x="street" class="on">Street Pitch</button><button data-x="neon">Neon Demo</button></div>
@@ -408,7 +415,7 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <div class="pg" id="pg-dream"><div>
 <h2>Dream Designer</h2><p class="sub">Tell me what you're trying to win. I'll plan it and set up the right tool for you.</p>
 <button class="p" id="dcall" style="width:100%;margin-bottom:14px">📞 Call Dream</button>
-<div class="chat" id="chat"></div>
+<div class="chipsP" id="dchips"><button>Get more local customers</button><button>Write me a 30s ad script</button><button>Ideas for daily TikToks</button><button>Make a before/after video</button></div><div class="chat" id="chat"></div>
 <textarea id="dq" rows="2" placeholder="e.g. I need more lawn care leads in Douglasville this spring"></textarea>
 <div class="row"><button class="p" id="dsend">Send</button></div></div></div>
 
@@ -418,7 +425,7 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <h2 style="margin-top:28px">FAQ</h2><div id="faq"></div>
 <div class="row" style="margin-top:18px"><button id="m_acct">Account & billing</button></div></div></div>
 
-<div id="lpi"><div><h3 id="lpi_t"></h3><p id="lpi_d" style="color:#cfd8d3"></p><ul id="lpi_l"></ul><div class="row"><button class="p" id="lpi_go">Start free — 25 credits</button><button id="lpi_x" style="flex:0 0 auto">Close</button></div></div></div>
+<div id="lpi"><div><h3 id="lpi_t"></h3><p id="lpi_d" style="color:#cfd8d3"></p><ul id="lpi_l"></ul><div class="row"><button class="p" id="lpi_go">Start free — 25 credits (3 photos)</button><button id="lpi_x" style="flex:0 0 auto">Close</button></div></div></div>
 <div id="auth"><div class="box">
 <div class="brand big"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gd2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#e8bf62"/><stop offset="1" stop-color="#b8862f"/></linearGradient><linearGradient id="nv2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13284a"/><stop offset="1" stop-color="#081326"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="13" fill="url(#nv2)" stroke="url(#gd2)" stroke-width="1.5"/><text x="23" y="31.5" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="700" fill="url(#gd2)" letter-spacing="-1">DC</text><path d="M37 8l1.5 3.2 3.5.4-2.6 2.4.7 3.4-3.1-1.7-3.1 1.7.7-3.4-2.6-2.4 3.5-.4z" fill="url(#gd2)"/></svg></div>
 <h1>Dream Chase<br><span>AI Studio</span></h1>
@@ -428,7 +435,7 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <div id="aerr"></div>
 <div class="row" style="margin-top:4px"><button class="p" id="au_in">Log in</button><button id="au_up">Create account</button></div>
 <div class="row"><button class="sw" id="au_fg">Forgot password?</button></div>
-<p style="font-size:12px;margin-top:14px">25 free credits when you sign up. You stay logged in on this device until you log out.</p>
+<p style="font-size:12px;margin-top:14px">25 free credits when you sign up — enough for 3 ultra-real photos. You stay logged in on this device until you log out.</p>
 </div>
 <div class="feat">
 <div class="f1"><b>Ad Builder</b><span>Goal, client, platform → a scored script, shot plan and finished ad.</span></div>
@@ -645,7 +652,7 @@ $('wnext').onclick=async()=>{const p=pages()[wi];
   if(p==='music'){return buildAd()}
   wi++;wshow()};
 function alertw(t){let e=$('w_err');if(!e){e=document.createElement('p');e.id='w_err';e.style.cssText='color:var(--err);font-size:14px';$('wb').prepend(e)}e.textContent=t;setTimeout(()=>e.textContent='',5000)}
-function brief(){return {purpose:W.purpose,goal:W.goal,platform:W.plat,style:W.style==='street'?'Street Pitch (owner talks to camera, Jacob Miller local-service structure)':'Neon Demo (fully AI-animated, online/app style)',length_seconds:W.len,city:$('w_city').value,ideal_client:$('w_client').value,client_personality:$('w_pers').value,what_makes_us_different:$('w_diff').value,offer:$('w_offer').value,business:$('w_brand').value||'Lawn to the Max',owner:'James'}}
+function brief(){return {purpose:W.purpose,goal:W.goal,platform:W.plat,style:W.style==='street'?'Street Pitch (owner talks to camera, Jacob Miller local-service structure)':'Neon Demo (fully AI-animated, online/app style)',length_seconds:W.len,city:$('w_city').value,ideal_client:$('w_client').value,client_personality:$('w_pers').value,what_makes_us_different:$('w_diff').value,offer:$('w_offer').value,business:$('w_brand').value||'our business',owner:(ME&&ME.email||'the owner').split('@')[0]}}
 const PLAT=`Platform conversion rules. meta: hook in first 3 seconds, assume sound off so every key point must read in captions, state the benefit early, name the city for local, one clear CTA, social proof or guarantee lowers risk. tiktok: native creator tone, pattern-interrupt first line, fast pacing, no corporate feel, CTA soft but clear. instagram: polished but personal, visual payoff early, CTA to link/DM. shorts: strong hook, fast, end line that loops back to the start.`;
 const SCRIPTDOC=`You are a direct-response ad strategist and script doctor. Speaking pace ~2.5 words per second, so the script must fit length_seconds. ${PLAT}
 Street Pitch structure (local services): city + "homeowners, if you keep putting off [chore]"; chain of what goes wrong if ignored; "what if you never had to do it again?"; "Hi, I'm [owner] with [business]"; a named system/process; guarantee + speed ("done in one day"); limited-time offer if given (never military/first responder discounts); CTA "click the link below, free quote within 10 minutes"; close "let's take [chore] off your to-do list for good". Compress for short lengths.
@@ -682,7 +689,7 @@ const secs=t=>Math.max(1,t.split(/\s+/).length/2.5);
 function shotCost(s){const d=secs(s.text);if(s.type==='talk')return d*0.0667;return 0.15+(s.char==='ai'?0.15:0)+(d<=5?0.35:0.70)}
 function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
   W.shots.forEach((s,i)=>{tot+=shotCost(s);const c=document.createElement('div');c.className='shot';
-    const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~$'+shotCost(s).toFixed(2);
+    const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~'+Math.ceil(shotCost(s)/0.024)+' cr';
     const p=document.createElement('p');p.textContent='"'+s.text+'"';c.append(h,p);
     if(s.type==='broll'){const ta=document.createElement('textarea');ta.rows=2;ta.value=s.prompt;ta.oninput=()=>{s.prompt=ta.value;s.clip=null};c.appendChild(ta);
       const lab=document.createElement('label');lab.textContent='Character'+(s.suggest?' (suggested for this shot)':'');lab.style.cssText='display:block;font-size:13px;color:var(--dim);margin:10px 0 6px';c.appendChild(lab);
@@ -690,7 +697,7 @@ function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
       if(s.char==='upload'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.marginTop='8px';f.onchange=async()=>{try{cfg();s.charUrl=await fal.storage.upload(f.files[0]);lab.textContent='Character uploaded ✓'}catch(e){alertw(errText(e))}};c.appendChild(f)}
       if(s.char==='ai'){const d=document.createElement('input');d.style.marginTop='8px';d.placeholder='Describe them: e.g. friendly crew member, 25, green polo';d.value=s.charDesc;d.oninput=()=>{s.charDesc=d.value;s.charUrl=null};c.appendChild(d)}}
     box.appendChild(c)});
-  $('w_cost').textContent='Estimated cost: ~$'+tot.toFixed(2)+' ('+W.shots.filter(s=>s.type==='talk').length+' on-camera, '+W.shots.filter(s=>s.type==='broll').length+' B-roll)'}
+  $('w_cost').textContent='Estimated: ~'+Math.ceil(tot/0.024)+' credits ('+W.shots.filter(s=>s.type==='talk').length+' on-camera, '+W.shots.filter(s=>s.type==='broll').length+' B-roll)'}
 
 /* big progress */
 let BP=null;
@@ -791,7 +798,7 @@ async function assemble(AC,vbuf,musicUrl,words){
       hook(t);logo(t);cap(t);requestAnimationFrame(fr)};requestAnimationFrame(fr)})}
 
 /* entry + edit */
-const bb=document.createElement('button');bb.className='p';bb.textContent='Build an ad';bb.style.cssText='width:100%;margin-bottom:10px';bb.onclick=wopen;document.querySelector('[data-v="create"]').prepend(bb);
+const bb=document.createElement('button');bb.className='adcard';bb.innerHTML='<b>✦ Build a full ad</b><small>Goal → scored script → your face, voice, B-roll & music</small>';bb.style.cssText='width:100%;margin-bottom:12px';bb.onclick=wopen;document.querySelector('[data-v="create"]').prepend(bb);
 const eb=document.createElement('button');eb.id='editad';eb.textContent='Edit ad';eb.style.flex='0 0 auto';eb.hidden=true;document.querySelector('[data-v="ready"] .row').appendChild(eb);
 eb.onclick=()=>{const it=lib.find(r=>r.url===cur);if(!it||!it.proj)return;const p=it.proj;Object.assign(W,{style:p.style,look:p.look,len:p.len,script:p.script,shots:p.shots,meta:p.meta,proj:p,purpose:'ad'});
   $('w_script').value=p.script;drawShots();$('wiz').classList.add('on');wi=pages().indexOf('shots');wshow()};
@@ -803,10 +810,11 @@ function showAuth(){$('auth').classList.add('on')}
 function openSheet(v){document.querySelectorAll('.sv').forEach(d=>d.classList.toggle('on',d.dataset.s===v));$('sheet').classList.add('on');if(v==='avatar')loadAvatars();refreshMe()}
 document.querySelectorAll('.menu [data-go]').forEach(b=>b.onclick=()=>openSheet(b.dataset.go));
 $('cred').onclick=()=>openSheet('plans');
-async function refreshMe(){try{ME=await fn('me');$('cred').hidden=false;$('cred').textContent=ME.credits+' credits';$('a_cred').textContent=ME.credits;$('a_plan').textContent=ME.plan[0].toUpperCase()+ME.plan.slice(1);$('a_email').textContent=ME.email||'';
+async function refreshMe(){try{ME=await fn('me');{const m=$('mtstat');if(m){m.innerHTML='';const a=document.createElement('span');a.textContent=(ME.heygen&&ME.avatar_id?'✓ Your avatar linked':'○ Avatar not linked')+' · '+(ME.voice_id?'✓ Your voice ready':'○ Voice not set up');m.appendChild(a);if(!(ME.heygen&&ME.avatar_id)||!ME.voice_id){const l=document.createElement('button');l.textContent='Set up';l.style.cssText='min-height:30px;font-size:12px;margin-left:8px;padding:0 10px';l.onclick=()=>openSheet(!(ME.heygen&&ME.avatar_id)?'avatar':'voice');m.appendChild(l)}}}$('cred').hidden=false;$('cred').textContent=ME.credits+' credits';$('a_cred').textContent=ME.credits;$('a_plan').textContent=ME.plan[0].toUpperCase()+ME.plan.slice(1);$('a_email').textContent=ME.email||'';
   if(ME.pending&&ME.pending.length)say('Studio is finishing setup ('+ME.pending.join(', ')+'). Some features will turn on shortly.')}catch(e){}}
+const INC={starter:['Ad Builder + script scoring','Ultra-real photos & tap-to-fix','Your face & voice','Commercial use'],pro:['Everything in Starter','3x the credits','Premium 10s scenes','Dream voice calls'],studio:['Everything in Pro','Best price per credit','Made for agencies & teams','Priority renders'],pack100:['Use on anything','Stack with any plan']};
 const PLANS=[['starter','Starter','$19/mo','300 credits a month · about 3 ads'],['pro','Pro','$49/mo','900 credits a month · about 9 ads · most popular'],['studio','Studio','$129/mo','2,600 credits a month · about 26 ads'],['pack100','Credit pack','$6','100 credits, one time']];
-$('plans').innerHTML=PLANS.map(p=>'<div class="plan'+(p[0]==='pro'?' hot':'')+'"><h4>'+p[1]+'<b>'+p[2]+'</b></h4><p>'+p[3]+'</p><button class="'+(p[0]==='pro'?'p':'')+'" data-plan="'+p[0]+'">'+(p[0]==='pack100'?'Buy credits':'Choose '+p[1])+'</button></div>').join('');
+$('plans').innerHTML=PLANS.map(p=>'<div class="plan'+(p[0]==='pro'?' hot':'')+'"><h4>'+p[1]+'<b>'+p[2]+'</b></h4><p>'+p[3]+'</p><ul class="pinc">'+INC[p[0]].map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="'+(p[0]==='pro'?'p':'')+'" data-plan="'+p[0]+'">'+(p[0]==='pack100'?'Buy credits':'Choose '+p[1])+'</button></div>').join('');
 $('plans').querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.textContent='Opening checkout…';try{const {url}=await fn('checkout',{plan:b.dataset.plan});location.href=url}catch(e){b.textContent=e.message}});
 $('a_bill').onclick=async()=>{try{const {url}=await fn('portal');location.href=url}catch(e){$('a_bill').textContent=e.message}};
 $('a_out').onclick=async()=>{await sb.auth.signOut();ME=null;$('sheet').classList.remove('on');$('cred').hidden=true;showAuth()};
@@ -896,7 +904,7 @@ function useStyle(s){pg('create');if(s.m==='ad'){wopen();W.style=s.st;$('w_style
   const mb=$('mode').querySelector('[data-m="'+s.m+'"]');mb&&mb.click();view('create');$('prompt').value=s.p;$('prompt').focus();say(s.n+' style loaded — add your details, then Continue.')}
 /* community */
 let feedObs=null;const myName=()=>((ME&&ME.email)||'creator').split('@')[0];
-async function loadFeed(){const {data}=await sb.from('studio_posts').select('id,url,kind,title,caption,author,likes,comments,user_id').order('created_at',{ascending:false}).limit(40);const f=$('feed');f.innerHTML='';
+var loadFeed=async function(){const {data}=await sb.from('studio_posts').select('id,url,kind,title,caption,author,likes,comments,user_id').order('created_at',{ascending:false}).limit(40);const f=$('feed');f.innerHTML='';
   $('feede').hidden=!!(data&&data.length);f.hidden=!(data&&data.length);const {data:{session}}=await sb.auth.getSession();let mine=new Set();
   if(session&&data&&data.length){const {data:lk}=await sb.from('studio_likes').select('post_id').eq('user_id',session.user.id).in('post_id',data.map(p=>p.id));(lk||[]).forEach(x=>mine.add(x.post_id))}
   feedObs&&feedObs.disconnect();feedObs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.6});
@@ -968,7 +976,7 @@ const INFO={
  'You, on camera':['Be in every ad without filming every ad.',['Link your HeyGen twin once — it looks exactly like you','Clone your voice in 60 seconds right in the app','Only the talking moments use your twin, so it costs less','B-roll fills the rest under your voice']],
  'Tap to fix':['Fix the one thing that\'s off.',['Tap any person, object or place in a video or photo','It outlines it and names it so you know it got it right','Remove, Change, Replace or Enhance — just that part','Every fix is a new version you can go back to']],
  'Photo Studio':['Ultra-real photos, perfected.',['Describe it or upload your own photo','Tap a detail and change only that — no full redo','Matches the light, shadows and grain of the photo','About 3 credits a photo']]};
-function lpOpen(t,d,list,go){$('lpi_t').textContent=t;$('lpi_d').textContent=d;const ul=$('lpi_l');ul.innerHTML='';(list||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});$('lpi_go').textContent=go?'Continue':'Start free — 25 credits';$('lpi_go').onclick=go||signupFocus;$('lpi').classList.add('on')}
+function lpOpen(t,d,list,go){$('lpi_t').textContent=t;$('lpi_d').textContent=d;const ul=$('lpi_l');ul.innerHTML='';(list||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});$('lpi_go').textContent=go?'Continue':'Start free — 25 credits (3 photos)';$('lpi_go').onclick=go||signupFocus;$('lpi').classList.add('on')}
 function signupFocus(){$('lpi').classList.remove('on');$('auth').scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('au_e').focus(),350)}
 $('lpi_x').onclick=()=>$('lpi').classList.remove('on');$('lpi').onclick=e=>{if(e.target.id==='lpi')$('lpi').classList.remove('on')};
 document.querySelectorAll('#auth .feat div').forEach(d=>{const k=d.querySelector('b').textContent;d.onclick=()=>{const i=INFO[k];lpOpen(k,i[0],i[1])}});
@@ -1003,12 +1011,12 @@ const css=document.createElement('style');css.textContent=`
 .gbtn{border-radius:10px;padding:9px;text-align:center;font-weight:800;color:#03140b;background:linear-gradient(110deg,#34d888,#22c7e8)}
 .score{font-size:30px;font-weight:800;font-family:Georgia,serif;color:#fff3c9}
 .shot{display:flex;gap:6px;align-items:center}.shot i{width:28px;height:40px;border-radius:6px;background:linear-gradient(160deg,#1f6b4a,#0b2b44);flex:none}
-.yard{position:relative;flex:1;border-radius:12px;overflow:hidden;background:linear-gradient(#7fb7e8 0 45%,#3c8f4a 45%)}
+.yard{position:relative;flex:1;border-radius:12px;overflow:hidden;background:#1a2a1f url('https://xkpialjsopitseizykjj.supabase.co/storage/v1/object/public/studio/showcase/ba.jpg') center/cover}.yard .house,.yard .cone{display:none}
 .yard .house{position:absolute;left:14%;top:18%;width:58%;height:34%;background:#e9e2d4;clip-path:polygon(0 35%,50% 0,100% 35%,100% 100%,0 100%)}
 .yard .cone{position:absolute;left:66%;top:62%;width:16%;height:18%;background:#ff7a1a;clip-path:polygon(50% 0,100% 100%,0 100%);transition:opacity .6s}
-.yard .ol{position:absolute;left:63%;top:59%;width:22%;height:24%;border:2px solid #34ff96;border-radius:8px;box-shadow:0 0 14px #34ff96;opacity:0;transition:opacity .3s}
-.yard .tagp{position:absolute;left:44%;top:47%;background:#34d888;color:#03140b;font-weight:800;font-size:9px;border-radius:99px;padding:3px 7px;opacity:0;transition:opacity .3s}
-.yard .tap{position:absolute;left:72%;top:70%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff8;opacity:0}
+.yard .ol{position:absolute;left:4%;top:52%;width:42%;height:34%;border:2px solid #34ff96;border-radius:8px;box-shadow:0 0 14px #34ff96;opacity:0;transition:opacity .3s}
+.yard .tagp{position:absolute;left:6%;top:45%;background:#34d888;color:#03140b;font-weight:800;font-size:9px;border-radius:99px;padding:3px 7px;opacity:0;transition:opacity .3s}
+.yard .tap{position:absolute;left:24%;top:68%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff8;opacity:0}
 .yard .tap.go{animation:rip .8s ease-out}@keyframes rip{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
 .pc{font-size:46px;font-weight:800;text-align:center;margin-top:30%;background:linear-gradient(100deg,#fff,#fff3c9,#e8bf62);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bar2{height:5px;border-radius:9px;background:#ffffff1a;overflow:hidden}.bar2 b{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d888,#7de8ff,#e8bf62)}
@@ -1023,14 +1031,14 @@ const css=document.createElement('style');css.textContent=`
 .lchat{background:#0c1210;border:1px solid #ffffff18;border-radius:20px;padding:12px}
 `;document.head.appendChild(css);
 /* hero */
-const hero=document.createElement('div');hero.className='hero';hero.innerHTML=`<div class="lbx t"></div><div class="phone"><div class="scr"><div class="notch"></div>
+const hero=document.createElement('div');hero.className='hero';hero.innerHTML=`<div class="phone"><div class="scr"><div class="notch"></div>
 <div class="sc" data-i="0"><div class="lab">DREAM CHASE AI</div><div class="mk2 typ" id="ty"></div><div class="gbtn">Build my ad</div></div>
 <div class="sc" data-i="1"><div class="lab">SCRIPT REVIEW</div><div class="mk2"><span class="score" id="scn">6</span><span style="color:#9fb0a8"> /10 → improved</span></div><div class="mk2 shot"><i></i>Hook · you on camera</div><div class="mk2 shot"><i></i>B-roll · overgrown yard</div><div class="mk2 shot"><i></i>B-roll · crew at work</div></div>
-<div class="sc" data-i="2"><div class="lab">TAP TO FIX</div><div class="yard"><div class="house"></div><div class="cone" id="cone"></div><div class="ol" id="ol"></div><div class="tagp" id="tg">orange traffic cone</div><div class="tap" id="tp"></div></div><div class="gbtn">Remove</div></div>
+<div class="sc" data-i="2"><div class="lab">TAP TO FIX</div><div class="yard"><div class="house"></div><div class="cone" id="cone"></div><div class="ol" id="ol"></div><div class="tagp" id="tg">overgrown flower bed</div><div class="tap" id="tp"></div></div><div class="gbtn">Change → fresh mulch</div></div>
 <div class="sc" data-i="3"><div class="lab">RENDERING</div><div class="pc" id="pcn">0%</div><div class="bar2"><b id="pb"></b></div><div style="text-align:center;color:#9fb0a8">Voice · twin · B-roll · edit</div></div>
 <div class="sc" data-i="4"><div class="lab">READY TO POST</div><div class="ad"><div class="cw" id="cw"></div></div><div class="gbtn">Share ✓</div></div>
-<div class="sweep"></div></div></div><div class="bigw" id="bw"></div><div class="lbx b"></div>`;
-box.querySelector('h1').nextElementSibling.after(hero);
+<div class="sweep"></div></div></div><div class="bigw" id="bw"></div>`;
+box.querySelector('h1').nextElementSibling.after(hero);{const cta=document.createElement('button');cta.className='p';cta.textContent='Start free — no card needed';cta.style.cssText='width:100%;min-height:54px;font-size:17px;margin:0 0 18px';cta.onclick=signupFocus;box.querySelector('h1').nextElementSibling.after(cta)}
 const W8=['Type it.','Plan it.','Tap it.','Render it.','Post it.'];let si=0,tm=[];
 const clr=()=>{tm.forEach(clearTimeout);tm=[]},at=(ms,f)=>tm.push(setTimeout(f,ms));
 function play(){clr();hero.querySelectorAll('.sc').forEach(s=>s.classList.toggle('on',+s.dataset.i===si));const bw=$('bw');bw.textContent=W8[si];bw.classList.add('on');at(1300,()=>bw.classList.remove('on'));
@@ -1055,7 +1063,7 @@ const lh=[];const lb=(t,w)=>{const m=document.createElement('div');m.className='
 lb("Hey! I'm Dream. Tell me what you sell and who you want to reach — I'll show you how to turn it into ads that work.",'ai');
 $('lsend').onclick=async()=>{const q=$('lq').value.trim();if(!q)return;$('lq').value='';lb(q,'me');lh.push('VISITOR: '+q);const w=document.createElement('div');w.className='msg ai';w.textContent='…';$('lch').appendChild(w);
   try{const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({history:lh})});const j=await r.json();w.textContent=j.reply;lh.push('DREAM: '+j.reply);
-    if(lh.length>=4&&!cb.querySelector('.cta')){const c=document.createElement('button');c.className='p cta';c.textContent='Start free — 25 credits';c.style.cssText='width:100%;margin-top:10px';c.onclick=signupFocus;cb.appendChild(c)}}catch(e){w.textContent='Try again in a moment.'}};
+    if(lh.length>=4&&!cb.querySelector('.cta')){const c=document.createElement('button');c.className='p cta';c.textContent='Start free — 25 credits (3 photos)';c.style.cssText='width:100%;margin-top:10px';c.onclick=signupFocus;cb.appendChild(c)}}catch(e){w.textContent='Try again in a moment.'}};
 const fq=mk('Questions','Straight answers.');FAQ.forEach(([q,a])=>{const d=document.createElement('details');const s=document.createElement('summary');s.textContent=q;const p=document.createElement('p');p.textContent=a;d.append(s,p);fq.appendChild(d)});A.querySelector('.ft').before(fq);
 })();
 
@@ -1081,6 +1089,13 @@ function mediaFor(k){const m=SHOW[k];if(!m)return null;let el;if(m.video){el=doc
 function applyShow(){document.querySelectorAll('.sty').forEach(b=>{const s=b._s||STY.find(x=>x.n===(b.querySelector('span')&&b.querySelector('span').firstChild&&b.querySelector('span').firstChild.textContent));if(!s||b._real)return;const el=mediaFor(s.k);if(!el)return;const cv=b.querySelector('canvas');if(cv)cv.replaceWith(el);else b.prepend(el);b._real=1;b._s=s})}
 fetch(SB_URL+'/storage/v1/object/public/studio/showcase/manifest.json?t='+Date.now()).then(r=>r.ok?r.json():{}).then(m=>{SHOW=m||{};applyShow()}).catch(()=>{});
 const _sp=startPreviews;startPreviews=function(){_sp();applyShow()};
+
+
+document.querySelectorAll('#dchips button').forEach(b=>b.onclick=()=>{$('dq').value=b.textContent;$('dsend').click()});
+const _lf=loadFeed;loadFeed=async function(){await _lf();if(!$('feed').hidden)return;const f=$('feed');const feat=Object.entries(SHOW).filter(([k,v])=>v.video);if(!feat.length)return;f.hidden=false;$('feede').hidden=true;
+  feat.forEach(([k,v])=>{const st=STY.find(x=>x.k===k)||{n:k};const c=document.createElement('div');c.className='ts';const m=document.createElement('video');m.src=v.video;m.poster=v.image||'';m.muted=true;m.loop=true;m.playsInline=true;m.autoplay=true;
+    const sh=document.createElement('div');sh.className='shade';const meta=document.createElement('div');meta.className='meta';const nb=document.createElement('b');nb.textContent='@dreamchase · sample';const cp=document.createElement('p');cp.textContent=st.n+' — made in Dream Chase AI Studio. Share yours from any render.';meta.append(nb,cp);
+    const mk=document.createElement('button');mk.className='mk1 p';mk.textContent='✦ Make one like this';mk.onclick=()=>useStyle(st);c.append(m,sh,meta,mk);f.appendChild(c);feedObs&&feedObs.observe(c)})};
 
 drawLib();view('create');
 
