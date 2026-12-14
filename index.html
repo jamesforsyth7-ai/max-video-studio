@@ -51,6 +51,11 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 #tag{position:absolute;z-index:5;transform:translate(-50%,-130%);background:var(--acc);color:#03140b;font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;white-space:nowrap;display:none;box-shadow:0 6px 20px #0008}
 #busy{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:#000c;text-align:center;padding:20px}
 #busy.on{display:grid}
+body.rendering{overflow:hidden}
+body.rendering #stage{position:fixed;inset:0;z-index:50;max-height:none;aspect-ratio:auto;border-radius:0;border:0}
+body.rendering #busy{background:radial-gradient(120% 70% at 50% 30%,#0f3322 0,#000 70%)}
+body.rendering #pct{font-size:72px}
+body.rendering #pbar{width:280px}
 #pct{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1}
 #pbar{width:220px;max-width:70vw;height:6px;border-radius:9px;background:#ffffff1a;margin:14px auto 10px;overflow:hidden}
 #pfill{height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .4s}
@@ -189,7 +194,7 @@ const errText=e=>{const d=e&&e.body&&e.body.detail;return d?(typeof d==='string'
 function cfg(){const k=$('key').value.trim();if(!k){$('sheet').classList.add('on');throw new Error('Add your fal.ai key first (Settings).')}fal.config({credentials:k})}
 
 /* progress */
-function prog(on,label,est){const b=$('busy');clearInterval(tick);if(!on){b.classList.remove('on');return}
+function prog(on,label,est){const b=$('busy');clearInterval(tick);document.body.classList.toggle('rendering',!!on);if(!on){b.classList.remove('on');window.scrollTo({top:0});return}
   b.classList.add('on');const s=Date.now();let st='queue';prog.set=x=>st=x;
   const draw=p=>{$('pct').textContent=Math.floor(p)+'%';$('pfill').style.width=p+'%'};
   draw(0);$('pst').textContent=label;
