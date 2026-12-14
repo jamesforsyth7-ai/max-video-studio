@@ -173,6 +173,69 @@ body.rendering #pbar{width:280px}
 <div class="row"><button class="p" id="save">Done</button></div>
 </div></div>
 
+<style>
+#wiz{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column}
+#wiz.on{display:flex}
+#wh{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;max-width:720px;width:100%;margin:auto auto 0}
+#wh b{flex:1;font-size:17px}
+#dots{display:flex;gap:4px;padding:0 16px;max-width:720px;width:100%;margin:0 auto}
+#dots i{flex:1;height:4px;border-radius:4px;background:var(--ln)}#dots i.on{background:var(--acc)}
+#wb{flex:1;overflow-y:auto;padding:16px;max-width:720px;width:100%;margin:0 auto}
+#wb label{display:block;font-size:13px;color:var(--dim);margin:14px 0 6px}
+#wf{display:flex;gap:8px;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);max-width:720px;width:100%;margin:0 auto}
+#wf>*{flex:1}
+.wp{display:none}.wp.on{display:block}
+.shot{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:12px;margin-bottom:10px}
+.shot .h{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:800;margin-bottom:8px}
+.shot .h span{color:var(--acc)}.shot .h em{margin-left:auto;font-style:normal;color:var(--dim);font-weight:600}
+.shot p{margin:0 0 8px;font-size:14px;color:#cfd8d3}
+.prob{background:#2a1512;border:1px solid #5a2a22;border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.prob li{margin:4px 0}
+.cost{font-size:14px;color:var(--acc);font-weight:800;margin:6px 0 12px}
+</style>
+<div id="wiz">
+<div id="wh"><b id="wt">Build an ad</b><button class="ib" id="wx" aria-label="Close">✕</button></div>
+<div id="dots"></div>
+<div id="wb">
+<div class="wp" data-p="purpose"><p class="q">What's this video for?</p>
+<div class="chips" id="w_purpose"><button data-x="ad" class="on">Ad</button><button data-x="content">Content</button><button data-x="other">Other</button></div></div>
+
+<div class="wp" data-p="goal"><p class="q">What's the goal?</p>
+<div class="chips" id="w_goal"><button data-x="leads" class="on">Leads / calls</button><button data-x="sales">Sales</button><button data-x="followers">Followers</button><button data-x="signups">App sign-ups</button></div>
+<label>Where is it posting?</label>
+<div class="chips" id="w_plat"><button data-x="meta" class="on">Meta</button><button data-x="tiktok">TikTok</button><button data-x="instagram">Instagram</button><button data-x="shorts">YouTube Shorts</button></div></div>
+
+<div class="wp" data-p="market"><p class="q">Who are we selling to?</p>
+<label for="w_city">City / market</label><input id="w_city" placeholder="Douglasville, GA">
+<label for="w_client">Ideal client</label><input id="w_client" placeholder="Busy homeowners 35-60 with nice homes">
+<label for="w_pers">Their personality</label><input id="w_pers" placeholder="Value their time, want it done right, hate chasing contractors">
+<label for="w_diff">What makes you different</label><input id="w_diff" placeholder="Show up on time, done in one day, young hungry crew">
+<label for="w_offer">Offer (optional)</label><input id="w_offer" placeholder="15% off this month">
+<label for="w_brand">Business name</label><input id="w_brand" placeholder="Lawn to the Max"></div>
+
+<div class="wp" data-p="style"><p class="q">Editing style</p>
+<div class="chips" id="w_style"><button data-x="street" class="on">Street Pitch</button><button data-x="neon">Neon Demo</button></div>
+<p class="note" id="w_sdesc" style="font-size:13px;color:var(--dim)"></p>
+<div id="w_twin"><label>Your twin</label><div class="chips" id="w_look"><button data-x="4a745243d7dd420bb3ebd6338f1ada98" class="on">Twin 1</button><button data-x="3decd3d5f5ea4ffe8d3666d4a1f0d997">Twin 2</button></div></div>
+<label>Length</label><div class="chips" id="w_len"><button data-x="15">15s</button><button data-x="30" class="on">30s</button><button data-x="60">60s</button></div></div>
+
+<div class="wp" data-p="script"><p class="q">Your script</p>
+<textarea id="w_script" rows="5" placeholder="Paste your script, or just describe the idea. I'll write or check it for your goal."></textarea>
+<div class="row"><button class="p" id="w_check">Write / check it</button></div>
+<div id="w_review"></div></div>
+
+<div class="wp" data-p="shots"><p class="q">Shot plan</p>
+<div class="cost" id="w_cost"></div><div id="w_shots"></div></div>
+
+<div class="wp" data-p="music"><p class="q">Music</p>
+<div class="chips" id="w_music"><button data-x="ai" class="on">AI beat</button><button data-x="upload">Upload</button><button data-x="none">None</button></div>
+<div id="w_mai"><label for="w_vibe">Vibe</label><input id="w_vibe"></div>
+<div id="w_mup" hidden><label>Your track</label><input id="w_mfile" type="file" accept="audio/*"></div>
+<p style="font-size:13px;color:var(--dim)">AI beats need the Music permission on your ElevenLabs key.</p></div>
+</div>
+<div id="wf"><button id="wback">Back</button><button class="p" id="wnext">Next</button></div>
+</div>
+
 </main>
 
 <script type="module">
@@ -217,7 +280,7 @@ $('save').onclick=()=>{['key','mf','mp','hk','ek','ev'].forEach(k=>S.set('dcs_'+
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('save').click()};
 
 /* player + library */
-function load(url){cur=url;vid.src=url;vid.hidden=false;$('empty').hidden=true;$('ctr').hidden=false;$('dlb').hidden=false;sel=null;view('ready');drawLib();
+var load=function(url){cur=url;vid.src=url;vid.hidden=false;$('empty').hidden=true;$('ctr').hidden=false;$('dlb').hidden=false;sel=null;view('ready');drawLib();
   vid.onloadedmetadata=()=>{if(vid.videoWidth)$('stage').style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight}}
 function save(url,name){lib.unshift({url,name,t:Date.now()});lib=lib.slice(0,60);S.set('dcs_lib',JSON.stringify(lib));load(url)}
 function drawLib(){$('libe').hidden=lib.length>0;$('lib').innerHTML='';lib.forEach(r=>{const c=document.createElement('div');c.className='card'+(r.url===cur?' on':'');
@@ -333,6 +396,188 @@ async function render(){try{let d;
   else d=await run('fal-ai/wan-vace-apps/video-edit',{video_url:cur,prompt:flow.final+' Keep every other person, object, the background, camera motion and lighting exactly the same. Photorealistic, natural skin texture, no smoothing.',video_type:sel.kind==='person'?'human':'auto',resolution:'720p'},(flow.act[0].toUpperCase()+flow.act.slice(1))+' the '+sel.label,100);
   save(d.video.url,flow.act+' '+sel.label);say('Done. Only the '+sel.label+' was touched.')}
   catch(e){view('final');drawOv();say(errText(e),1)}}
+
+/* ===== AD BUILDER ===== */
+const W={purpose:'ad',goal:'leads',plat:'meta',style:'street',look:'4a745243d7dd420bb3ebd6338f1ada98',len:30,music:'ai',script:'',shots:null,meta:null,proj:null};
+const wpick=(id,k,cb)=>chips($(id),'x',v=>{W[k]=k==='len'?+v:v;cb&&cb(v)});
+const SDESC={street:'Owner talking to camera + realistic B-roll on every pain point, bold word-by-word captions, logo pop, punchy cuts. You appear only on the hook, intro and close — the rest is B-roll under your voice.',neon:'Fully AI-animated: neon all-caps hooks, glowing motion graphics, floating app screens, dark space. Your voice narrates; no on-camera footage.'};
+wpick('w_purpose','purpose');wpick('w_goal','goal');wpick('w_plat','plat');wpick('w_look','look');wpick('w_len','len');
+wpick('w_style','style',v=>{$('w_sdesc').textContent=SDESC[v];$('w_twin').hidden=v!=='street';$('w_vibe').value=v==='street'?'hard-hitting modern hip-hop beat, confident, no vocals':'dark futuristic electronic trap beat, no vocals'});
+wpick('w_music','music',v=>{$('w_mai').hidden=v!=='ai';$('w_mup').hidden=v!=='upload'});
+$('w_sdesc').textContent=SDESC.street;$('w_vibe').value='hard-hitting modern hip-hop beat, confident, no vocals';
+['w_city','w_client','w_pers','w_diff','w_offer','w_brand'].forEach(k=>{const v=S.get('dcs_'+k);if(v)$(k).value=v;$(k).onchange=()=>S.set('dcs_'+k,$(k).value)});
+const pages=()=>W.purpose==='ad'?['purpose','goal','market','style','script','shots','music']:['purpose','style','script','shots','music'];
+let wi=0;
+function wshow(){const P=pages();wi=Math.max(0,Math.min(wi,P.length-1));document.querySelectorAll('.wp').forEach(d=>d.classList.toggle('on',d.dataset.p===P[wi]));
+  $('dots').innerHTML=P.map((_,i)=>'<i class="'+(i<=wi?'on':'')+'"></i>').join('');$('wback').textContent=wi?'Back':'Cancel';
+  $('wnext').textContent=P[wi]==='music'?'Build video':'Next';$('wb').scrollTop=0}
+function wopen(){wi=0;W.proj=null;$('wiz').classList.add('on');wshow()}
+$('wx').onclick=()=>$('wiz').classList.remove('on');
+$('wback').onclick=()=>{if(!wi)return $('wiz').classList.remove('on');wi--;wshow()};
+$('wnext').onclick=async()=>{const p=pages()[wi];
+  if(p==='script'&&!W.script){if(!$('w_script').value.trim())return alertw('Add a script or idea first.');return alertw('Tap "Write / check it" first.')}
+  if(p==='script'){await planShots();if(!W.shots)return}
+  if(p==='music'){return buildAd()}
+  wi++;wshow()};
+function alertw(t){let e=$('w_err');if(!e){e=document.createElement('p');e.id='w_err';e.style.cssText='color:var(--err);font-size:14px';$('wb').prepend(e)}e.textContent=t;setTimeout(()=>e.textContent='',5000)}
+function brief(){return {purpose:W.purpose,goal:W.goal,platform:W.plat,style:W.style==='street'?'Street Pitch (owner talks to camera, Jacob Miller local-service structure)':'Neon Demo (fully AI-animated, online/app style)',length_seconds:W.len,city:$('w_city').value,ideal_client:$('w_client').value,client_personality:$('w_pers').value,what_makes_us_different:$('w_diff').value,offer:$('w_offer').value,business:$('w_brand').value||'Lawn to the Max',owner:'James'}}
+const PLAT=`Platform conversion rules. meta: hook in first 3 seconds, assume sound off so every key point must read in captions, state the benefit early, name the city for local, one clear CTA, social proof or guarantee lowers risk. tiktok: native creator tone, pattern-interrupt first line, fast pacing, no corporate feel, CTA soft but clear. instagram: polished but personal, visual payoff early, CTA to link/DM. shorts: strong hook, fast, end line that loops back to the start.`;
+const SCRIPTDOC=`You are a direct-response ad strategist and script doctor. Speaking pace ~2.5 words per second, so the script must fit length_seconds. ${PLAT}
+Street Pitch structure (local services): city + "homeowners, if you keep putting off [chore]"; chain of what goes wrong if ignored; "what if you never had to do it again?"; "Hi, I'm [owner] with [business]"; a named system/process; guarantee + speed ("done in one day"); limited-time offer if given (never military/first responder discounts); CTA "click the link below, free quote within 10 minutes"; close "let's take [chore] off your to-do list for good". Compress for short lengths.
+Neon Demo structure (online/app): scroll-stopping warning/result/curiosity first line, show-don't-tell lines that match on-screen visuals, one CTA.
+If the user gave a script: score it 1-10 for this goal/platform/client, list concrete problems, and write an improved version keeping their voice. If they gave an idea: write the script, score 0 for "before". Reply ONLY JSON: {"score_before":n,"score_after":n,"problems":["..."],"improved":"full improved script","why":"one sentence"}`;
+$('w_check').onclick=async()=>{const t=$('w_script').value.trim();if(!t)return alertw('Add a script or idea first.');
+  $('w_review').innerHTML='<p style="color:var(--dim)">Reviewing for your goal…</p>';
+  try{const r=await llm('BRIEF: '+JSON.stringify(brief())+'\nUSER SCRIPT OR IDEA: '+t,SCRIPTDOC);
+    const box=$('w_review');box.innerHTML='';
+    if(r.problems&&r.problems.length){const d=document.createElement('div');d.className='prob';d.innerHTML='<b>What could hurt results'+(r.score_before?' ('+r.score_before+'/10)':'')+'</b><ul></ul>';r.problems.forEach(p=>{const li=document.createElement('li');li.textContent=p;d.querySelector('ul').appendChild(li)});box.appendChild(d)}
+    const f=document.createElement('div');f.className='final';f.textContent=r.improved;const h=document.createElement('p');h.className='q';h.style.marginTop='12px';h.textContent='Revised script'+(r.score_after?' · '+r.score_after+'/10':'');
+    const w=document.createElement('p');w.style.cssText='font-size:13px;color:var(--dim)';w.textContent=r.why||'';
+    const row=document.createElement('div');row.className='row';const a=document.createElement('button');a.className='p';a.textContent='Approve revision';const k=document.createElement('button');k.textContent='Keep mine';
+    a.onclick=()=>{W.script=r.improved;$('w_script').value=r.improved;a.textContent='Approved ✓';k.textContent='Keep mine'};
+    k.onclick=()=>{W.script=t;k.textContent='Keeping yours ✓';a.textContent='Approve revision'};
+    row.append(a,k);box.append(h,f,w,row)}
+  catch(e){$('w_review').innerHTML='';alertw(errText(e))}};
+const SHOTDOC=`You plan shots for a short ad. Split the script into consecutive segments that together contain the ENTIRE script word for word, in order (do not change, add or drop words). Each segment 1-6 seconds of speech (~2.5 words/sec).
+type "talk" = the owner on camera (expensive). For Street Pitch use talk ONLY for: the opening hook line, the "Hi, I'm..." intro, and the final offer/CTA line. Everything else is "broll". For Neon Demo, every segment is "broll".
+For each broll write "prompt": a vivid, specific shot for a video model that shows what the words say. Street Pitch: photoreal, real phone/gimbal footage, natural light, realistic people, no text on screen. Neon Demo: 3D animated motion graphics, dark space, neon green and cyan glow, floating app UI cards, cinematic camera moves, no readable text.
+"character": "suggest" only if the shot clearly needs a specific recurring person (e.g. the owner or crew doing the work); otherwise "none". Prefer none.
+Also return hook_text (max 5 words, all caps, for a big on-screen hook) and keywords (6-10 single words from the script to emphasize in captions).
+Reply ONLY JSON: {"hook_text":"","keywords":[""],"segments":[{"text":"","type":"talk|broll","prompt":"","character":"none|suggest"}]}`;
+async function planShots(){const sc=W.script||$('w_script').value.trim();W.script=sc;
+  $('wnext').disabled=true;$('wnext').textContent='Planning…';
+  try{const r=await llm('STYLE: '+W.style+'\nLENGTH: '+W.len+'s\nSCRIPT: '+sc,SHOTDOC);
+    W.meta={hook:r.hook_text||'',keywords:(r.keywords||[]).map(k=>k.toLowerCase())};
+    W.shots=(r.segments||[]).filter(s=>s.text).map(s=>({text:s.text.trim(),type:W.style==='neon'?'broll':s.type,prompt:s.prompt||'',char:'none',suggest:s.character==='suggest',charUrl:null,charDesc:'',clip:null}));
+    if(!W.shots.length)throw new Error('Could not plan shots, try again.');drawShots()}
+  catch(e){W.shots=null;alertw(errText(e))}
+  $('wnext').disabled=false;wshow()}
+const secs=t=>Math.max(1,t.split(/\s+/).length/2.5);
+function shotCost(s){const d=secs(s.text);if(s.type==='talk')return d*0.0667;if(s.char!=='none')return Math.min(10,Math.max(3,Math.ceil(d)))*0.112;return d<=5?0.35:0.70}
+function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
+  W.shots.forEach((s,i)=>{tot+=shotCost(s);const c=document.createElement('div');c.className='shot';
+    const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~$'+shotCost(s).toFixed(2);
+    const p=document.createElement('p');p.textContent='"'+s.text+'"';c.append(h,p);
+    if(s.type==='broll'){const ta=document.createElement('textarea');ta.rows=2;ta.value=s.prompt;ta.oninput=()=>{s.prompt=ta.value;s.clip=null};c.appendChild(ta);
+      const lab=document.createElement('label');lab.textContent='Character'+(s.suggest?' (suggested for this shot)':'');lab.style.cssText='display:block;font-size:13px;color:var(--dim);margin:10px 0 6px';c.appendChild(lab);
+      const ch=document.createElement('div');ch.className='chips';[['none','None'],['upload','Upload photo'],['ai','AI-made']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;if(s.char===v)b.className='on';b.onclick=()=>{s.char=v;s.clip=null;drawShots()};ch.appendChild(b)});c.appendChild(ch);
+      if(s.char==='upload'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.marginTop='8px';f.onchange=async()=>{try{cfg();s.charUrl=await fal.storage.upload(f.files[0]);lab.textContent='Character uploaded ✓'}catch(e){alertw(errText(e))}};c.appendChild(f)}
+      if(s.char==='ai'){const d=document.createElement('input');d.style.marginTop='8px';d.placeholder='Describe them: e.g. friendly crew member, 25, green polo';d.value=s.charDesc;d.oninput=()=>{s.charDesc=d.value;s.charUrl=null};c.appendChild(d)}}
+    box.appendChild(c)});
+  $('w_cost').textContent='Estimated cost: ~$'+tot.toFixed(2)+' ('+W.shots.filter(s=>s.type==='talk').length+' on-camera, '+W.shots.filter(s=>s.type==='broll').length+' B-roll)'}
+
+/* big progress */
+let BP=null;
+function bp(on){document.body.classList.toggle('rendering',on);$('busy').classList.toggle('on',on);clearInterval(tick);if(!on){BP=null;return}
+  BP={tasks:{},t0:Date.now()};tick=setInterval(bpDraw,400)}
+function task(k,est,label){BP.tasks[k]={est,label,s:Date.now(),done:false}}
+function done(k){if(BP&&BP.tasks[k])BP.tasks[k].done=true}
+function bpDraw(){if(!BP)return;const T=Object.values(BP.tasks);if(!T.length)return;let tw=0,dw=0,rem=0,lab='';
+  T.forEach(t=>{tw+=t.est;const el=(Date.now()-t.s)/1000;const f=t.done?1:Math.min(.95,1-Math.exp(-el/t.est*1.2));dw+=t.est*f;if(!t.done){rem=Math.max(rem,t.est-el);lab=lab||t.label}});
+  const p=Math.min(99,dw/tw*100);$('pct').textContent=Math.floor(p)+'%';$('pfill').style.width=p+'%';$('pst').textContent=lab||'Finishing';
+  const r=Math.max(5,Math.round(rem));$('psub').textContent='About '+(r>90?Math.ceil(r/60)+' min':r+'s')+' left · keep this screen open'}
+
+/* helpers */
+function wavFrom(buf,s,e){const sr=buf.sampleRate,a=Math.floor(s*sr),b=Math.min(buf.length,Math.ceil(e*sr)),n=b-a,ch=buf.getChannelData(0),o=new DataView(new ArrayBuffer(44+n*2));
+  const w=(p,str)=>{for(let i=0;i<str.length;i++)o.setUint8(p+i,str.charCodeAt(i))};w(0,'RIFF');o.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,ch[a+i]));o.setInt16(44+i*2,v<0?v*32768:v*32767,true)}return new Blob([o],{type:'audio/wav'})}
+async function heygenClip(audioUrl){const hk=$('hk').value.trim();if(!hk)throw new Error('Add your HeyGen API key in Settings.');let g,gj;
+  for(const eng of ['heygen-avatar-6','avatar_v']){g=await fetch('https://api.heygen.com/v3/videos',{method:'POST',headers:{'x-api-key':hk,'content-type':'application/json'},body:JSON.stringify({type:'avatar',avatar_id:W.look,audio_url:audioUrl,aspect_ratio:'9:16',resolution:'1080p',engine:{type:eng},title:'Dream Chase Studio'})});gj=await g.json();if(g.ok&&!gj.error)break;if(/credit/i.test(JSON.stringify(gj)))break}
+  if(!g.ok||gj.error)throw new Error('HeyGen: '+JSON.stringify(gj.error||gj).slice(0,160));const id=gj.data.video_id;
+  for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,5000));const d=((await (await fetch('https://api.heygen.com/v3/videos/'+id,{headers:{'x-api-key':hk}})).json()).data)||{};
+    if(d.status==='completed'){const b=await (await fetch(d.video_url)).blob();return fal.storage.upload(new File([b],'talk.mp4',{type:'video/mp4'}))}if(d.status==='failed')throw new Error('HeyGen render failed')}
+  throw new Error('HeyGen timed out')}
+const charCache={};
+async function brollClip(s,d){let char=s.char==='upload'?s.charUrl:null;
+  if(s.char==='ai'){const key=s.charDesc||'friendly young landscaper in green polo';char=charCache[key]||(charCache[key]=(await quick('fal-ai/flux/schnell',{prompt:'photorealistic front-facing portrait, natural light, plain background: '+key,image_size:'portrait_4_3'})).images[0].url)}
+  const neg='blur, distort, low quality, text, watermark, cartoon'+(W.style==='street'?', animation, cgi':'');
+  if(char){const r=await quick('fal-ai/kling-video/o1/reference-to-video',{prompt:'@Element1 '+s.prompt,elements:[{frontal_image_url:char,reference_image_urls:[]}],duration:String(Math.min(10,Math.max(3,Math.ceil(d)))),aspect_ratio:'9:16'});return r.video.url}
+  const r=await quick('fal-ai/kling-video/v2.5-turbo/pro/text-to-video',{prompt:s.prompt,duration:d<=5?'5':'10',aspect_ratio:'9:16',negative_prompt:neg});return r.video.url}
+
+/* build */
+async function buildAd(){
+  const ek=$('ek').value.trim(),ev=$('ev').value.trim();if(!ek||!ev)return alertw('Add your ElevenLabs key and voice ID in Settings.');
+  try{cfg()}catch(e){return alertw(e.message)}
+  const AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();
+  let mfile=W.music==='upload'?$('w_mfile').files[0]:null;if(W.music==='upload'&&!mfile)return alertw('Pick your music track.');
+  $('wiz').classList.remove('on');bp(true);
+  try{
+    const P=W.proj||{};const text=W.shots.map(s=>s.text).join(' ');
+    /* voice */
+    let vbuf,align,voiceUrl=P.voiceUrl;
+    if(!P.voiceUrl||P.text!==text){task('voice',20,'Recording your voice');
+      const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ev)+'/with-timestamps?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':ek,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.9,style:.3,use_speaker_boost:true}})});
+      if(!r.ok)throw new Error('ElevenLabs: '+(await r.text()).slice(0,160));const j=await r.json();align=j.alignment||j.normalized_alignment;
+      const bytes=Uint8Array.from(atob(j.audio_base64),c=>c.charCodeAt(0));const vb=new Blob([bytes],{type:'audio/mpeg'});voiceUrl=await fal.storage.upload(new File([vb],'voice.mp3',{type:'audio/mpeg'}));
+      vbuf=await AC.decodeAudioData(await vb.arrayBuffer());done('voice');W.shots.forEach(s=>{if(s.type==='talk')s.clip=null})}
+    else{align=P.align;vbuf=await AC.decodeAudioData(await (await fetch(voiceUrl)).arrayBuffer())}
+    /* timings */
+    let pos=0;const st=align.character_start_times_seconds,en=align.character_end_times_seconds;
+    W.shots.forEach(s=>{const a=pos,b=pos+s.text.length-1;s.t0=st[Math.min(a,st.length-1)]||0;s.t1=en[Math.min(b,en.length-1)]||s.t0+1;pos+=s.text.length+1});
+    W.shots.forEach((s,i)=>{s.a=i?s.t0:0;s.b=i<W.shots.length-1?W.shots[i+1].t0:vbuf.duration+.4});
+    const words=[];{let cur='',ws=null;for(let i=0;i<align.characters.length;i++){const c=align.characters[i];if(/\s/.test(c)){if(cur)words.push({w:cur,s:ws,e:en[i-1]});cur='';ws=null}else{if(!cur)ws=st[i];cur+=c}}if(cur)words.push({w:cur,s:ws,e:en[en.length-1]})}
+    /* clips in parallel */
+    const jobs=[];
+    W.shots.forEach((s,i)=>{if(s.clip)return;const d=s.b-s.a;
+      if(s.type==='talk'){task('c'+i,240,'Rendering you (HeyGen)');jobs.push(fal.storage.upload(new File([wavFrom(vbuf,s.a,s.b)],'seg.wav',{type:'audio/wav'})).then(heygenClip).then(u=>{s.clip=u;done('c'+i)}))}
+      else{task('c'+i,s.char!=='none'?150:100,'Rendering B-roll');jobs.push(brollClip(s,d).then(u=>{s.clip=u;done('c'+i)}))}});
+    let musicUrl=P.musicUrl&&P.musicKind===W.music+'|'+$('w_vibe').value?P.musicUrl:null;
+    if(!musicUrl&&W.music==='upload')musicUrl=await fal.storage.upload(mfile);
+    if(!musicUrl&&W.music==='ai'){task('music',45,'Making your beat');jobs.push((async()=>{const r=await fetch('https://api.elevenlabs.io/v1/music',{method:'POST',headers:{'xi-api-key':ek,'content-type':'application/json'},body:JSON.stringify({prompt:$('w_vibe').value+', instrumental',music_length_ms:Math.ceil(vbuf.duration+2)*1000})});
+      if(!r.ok){done('music');return}musicUrl=await fal.storage.upload(new File([await r.blob()],'beat.mp3',{type:'audio/mpeg'}));done('music')})())}
+    const res=await Promise.allSettled(jobs);const bad=res.find(x=>x.status==='rejected');if(bad)throw bad.reason;
+    /* assemble */
+    task('edit',vbuf.duration+8,'Editing your ad');
+    const out=await assemble(AC,vbuf,musicUrl,words);done('edit');
+    const url=await fal.storage.upload(new File([out.blob],'ad.'+out.ext,{type:out.blob.type}));
+    const proj={text,voiceUrl,align,musicUrl,musicKind:W.music+'|'+$('w_vibe').value,shots:W.shots,meta:W.meta,style:W.style,look:W.look,len:W.len,script:W.script,brief:brief()};
+    bp(false);lib.unshift({url,name:(W.style==='street'?'Street Pitch · ':'Neon Demo · ')+text.slice(0,28),t:Date.now(),proj});lib=lib.slice(0,60);S.set('dcs_lib',JSON.stringify(lib));load(url);
+    say('Your ad is ready. Tap "Edit ad" to swap clips or music.');
+  }catch(e){bp(false);say(errText(e),1)}}
+
+function loadVid(u){return new Promise(res=>{const v=document.createElement('video');v.crossOrigin='anonymous';v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;let ok=false;const f=()=>{if(!ok){ok=true;res(v)}};v.oncanplaythrough=f;v.onerror=f;setTimeout(f,15000);v.load()})}
+async function assemble(AC,vbuf,musicUrl,words){
+  const Wd=720,Ht=1280,cv=document.createElement('canvas');cv.width=Wd;cv.height=Ht;const g=cv.getContext('2d');
+  const vids=await Promise.all(W.shots.map(s=>loadVid(s.clip)));
+  let mbuf=null;if(musicUrl){try{mbuf=await AC.decodeAudioData(await (await fetch(musicUrl)).arrayBuffer())}catch(e){}}
+  const dest=AC.createMediaStreamDestination();const vs=AC.createBufferSource();vs.buffer=vbuf;vs.connect(dest);
+  let ms=null;if(mbuf){ms=AC.createBufferSource();ms.buffer=mbuf;ms.loop=true;const mg=AC.createGain();mg.gain.value=W.style==='street'?.16:.2;ms.connect(mg).connect(dest)}
+  const stream=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  const rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:6e6}:{});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const total=vbuf.duration+.5,kw=new Set(W.meta.keywords||[]),brand=($('w_brand').value||'Lawn to the Max');
+  const ACC='#34d888',NEON='#36f0ff';
+  function cover(v,z,dx){const vw=v.videoWidth||Wd,vh=v.videoHeight||Ht,s=Math.max(Wd/vw,Ht/vh)*z,w=vw*s,h=vh*s;g.drawImage(v,(Wd-w)/2+dx,(Ht-h)/2,w,h)}
+  function cap(t){const i=words.findIndex(w=>t>=w.s&&t<=w.e+.15);if(i<0)return;const c0=Math.floor(i/3)*3,chunk=words.slice(c0,c0+3);
+    g.textAlign='center';g.textBaseline='middle';const y=W.style==='street'?Ht*.72:Ht*.78;let lines=chunk.map((w,j)=>({w:w.w.replace(/[.,!?]/g,''),on:c0+j<=i,key:kw.has(w.w.toLowerCase().replace(/[^a-z']/g,''))}));
+    const fs=W.style==='street'?62:58;g.font='800 '+fs+'px Manrope, sans-serif';
+    const parts=lines.map(l=>{const f=l.key?(W.style==='street'?'italic 800 '+(fs*1.35|0)+'px Georgia, serif':'800 '+(fs*1.2|0)+'px Manrope'):'800 '+fs+'px Manrope';g.font=f;const txt=W.style==='neon'?l.w.toUpperCase():l.w;return{...l,f,txt,wd:g.measureText(txt).width+18}});
+    let x=Wd/2-parts.reduce((a,p)=>a+p.wd,0)/2;
+    parts.forEach(p=>{g.font=p.f;g.lineWidth=10;g.strokeStyle='#000';g.shadowColor=W.style==='neon'?(p.key?NEON:ACC):'#0008';g.shadowBlur=W.style==='neon'?24:8;
+      g.globalAlpha=p.on?1:.55;g.strokeText(p.txt,x+p.wd/2,y);g.fillStyle=p.key?(W.style==='neon'?NEON:ACC):'#fff';g.fillText(p.txt,x+p.wd/2,y);x+=p.wd});g.globalAlpha=1;g.shadowBlur=0}
+  function hook(t){if(t>2.6||!W.meta.hook)return;const a=Math.min(1,t*4),s=.8+.2*Math.min(1,t*5);g.save();g.globalAlpha=a;g.translate(Wd/2,Ht*.2);g.scale(s,s);g.textAlign='center';
+    g.font='800 74px Manrope, sans-serif';g.lineWidth=12;g.strokeStyle='#000';g.shadowColor=W.style==='neon'?NEON:ACC;g.shadowBlur=W.style==='neon'?34:0;
+    const ws=W.meta.hook.toUpperCase().split(' '),L=[];let cur='';ws.forEach(w=>{if((cur+' '+w).length>14&&cur){L.push(cur);cur=w}else cur=cur?cur+' '+w:w});L.push(cur);
+    L.forEach((l,i)=>{const yy=(i-(L.length-1)/2)*80;g.strokeText(l,0,yy);g.fillStyle=W.style==='neon'?'#fff':'#fff';g.fillText(l,0,yy)});g.restore()}
+  let logoT=-9;W.shots.forEach(s=>{if(logoT<0&&s.text.toLowerCase().includes(brand.toLowerCase().split(' ')[0]))logoT=s.a+.3});
+  function logo(t){const d=t-logoT;if(d<0||d>1.8)return;const s=d<.25?d/.25*1.15:d<.4?1.15-(d-.25)/.15*.15:1;const a=d>1.5?(1.8-d)/.3:1;g.save();g.globalAlpha=a;g.translate(Wd/2,Ht*.12);g.scale(s,s);
+    g.font='800 44px Manrope, sans-serif';const tw=g.measureText(brand.toUpperCase()).width+50;g.fillStyle=ACC;g.beginPath();g.roundRect(-tw/2,-38,tw,76,38);g.fill();g.fillStyle='#03140b';g.textAlign='center';g.textBaseline='middle';g.fillText(brand.toUpperCase(),0,2);g.restore()}
+  return new Promise(res=>{rec.onstop=()=>{const b=new Blob(chunks,{type:(mt||'video/webm').split(';')[0]});res({blob:b,ext:b.type.includes('mp4')?'mp4':'webm'})};
+    rec.start(500);const T0=AC.currentTime+.15;vs.start(T0);ms&&ms.start(T0);let cur=-1;
+    const fr=()=>{const t=AC.currentTime-T0;if(t>total){vids.forEach(v=>v.pause());rec.stop();vs.disconnect();ms&&ms.stop();return}
+      const i=Math.max(0,W.shots.findIndex(s=>t>=s.a&&t<s.b));if(i!==cur){if(cur>=0)vids[cur].pause();cur=i;const v=vids[i];try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}}
+      const s=W.shots[i],lt=t-s.a,v=vids[i];g.fillStyle='#000';g.fillRect(0,0,Wd,Ht);
+      const whip=lt<.18&&i>0?(1-lt/.18)*Wd*.35:0;const z=s.type==='talk'?1.02+Math.min(.06,lt*.02):1.04+lt*.012;
+      if(whip){g.globalAlpha=.5;cover(v,z,whip*1.3);g.globalAlpha=.5;cover(v,z,whip*.6);g.globalAlpha=1}else cover(v,z,0);
+      if(W.style==='neon'){const gr=g.createRadialGradient(Wd/2,Ht/2,Ht*.3,Wd/2,Ht/2,Ht*.75);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000c');g.fillStyle=gr;g.fillRect(0,0,Wd,Ht)}
+      hook(t);logo(t);cap(t);requestAnimationFrame(fr)};requestAnimationFrame(fr)})}
+
+/* entry + edit */
+const bb=document.createElement('button');bb.className='p';bb.textContent='Build an ad';bb.style.cssText='width:100%;margin-bottom:10px';bb.onclick=wopen;document.querySelector('[data-v="create"]').prepend(bb);
+const eb=document.createElement('button');eb.id='editad';eb.textContent='Edit ad';eb.style.flex='0 0 auto';eb.hidden=true;document.querySelector('[data-v="ready"] .row').appendChild(eb);
+eb.onclick=()=>{const it=lib.find(r=>r.url===cur);if(!it||!it.proj)return;const p=it.proj;Object.assign(W,{style:p.style,look:p.look,len:p.len,script:p.script,shots:p.shots,meta:p.meta,proj:p,purpose:'ad'});
+  $('w_script').value=p.script;drawShots();$('wiz').classList.add('on');wi=pages().indexOf('shots');wshow()};
+const _load=load;load=function(u){_load(u);const it=lib.find(r=>r.url===u);eb.hidden=!(it&&it.proj)};
 
 drawLib();if(lib[0])load(lib[0].url);else view('create');
 if(!$('key').value)setTimeout(()=>$('sheet').classList.add('on'),400);
