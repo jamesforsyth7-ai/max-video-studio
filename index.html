@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dream Chase AI Studio</title>
 <meta name="theme-color" content="#060807">
-<meta name="description" content="Make hyper-real ads, avatars and photos from your phone. You on camera without filming, your voice without recording. Start free with 25 credits.">
+<meta name="description" content="Make hyper-real ads, avatars and photos from your phone. You on camera without filming, your voice without recording. Free account, 3 free minutes a month talking with Dream.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dream Chase AI Studio">
 <meta property="og:title" content="You're invited: Dream Chase AI Studio — 25 free credits">
@@ -283,7 +283,7 @@ body.rendering #pbar{width:280px}
 </style>
 <h3>Your renders</h3>
 <div id="lib"></div>
-<p id="libe">Nothing yet. Tip: start with a Photo (8 credits) to see the realism, then build your first ad.</p>
+<p id="libe">Nothing yet. Tip: start with a Photo (12 credits) to see the realism, then build your first ad.</p>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:45;background:#000b;display:none;align-items:flex-end;justify-content:center}
@@ -439,7 +439,7 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <h2 style="margin-top:28px">FAQ</h2><div id="faq"></div>
 <div class="row" style="margin-top:18px"><button class="p" id="m_ref">🎁 Invite friends · +25 credits each</button></div><div class="row"><button id="m_acct">Account & billing</button></div></div></div>
 
-<div id="lpi"><div><h3 id="lpi_t"></h3><p id="lpi_d" style="color:#cfd8d3"></p><ul id="lpi_l"></ul><div class="row"><button class="p" id="lpi_go">Start free — 25 credits (3 photos)</button><button id="lpi_x" style="flex:0 0 auto">Close</button></div></div></div>
+<div id="lpi"><div><h3 id="lpi_t"></h3><p id="lpi_d" style="color:#cfd8d3"></p><ul id="lpi_l"></ul><div class="row"><button class="p" id="lpi_go">Create my free account</button><button id="lpi_x" style="flex:0 0 auto">Close</button></div></div></div>
 <div id="auth"><div class="box">
 <div class="brand big"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gd2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#e8bf62"/><stop offset="1" stop-color="#b8862f"/></linearGradient><linearGradient id="nv2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13284a"/><stop offset="1" stop-color="#081326"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="13" fill="url(#nv2)" stroke="url(#gd2)" stroke-width="1.5"/><text x="23" y="31.5" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="700" fill="url(#gd2)" letter-spacing="-1">DC</text><path d="M37 8l1.5 3.2 3.5.4-2.6 2.4.7 3.4-3.1-1.7-3.1 1.7.7-3.4-2.6-2.4 3.5-.4z" fill="url(#gd2)"/></svg></div>
 <h1>Dream Chase<br><span>AI Studio</span></h1>
@@ -449,7 +449,7 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <div id="aerr"></div>
 <div class="row" style="margin-top:4px"><button class="p" id="au_in">Log in</button><button id="au_up">Create account</button></div>
 <div class="row"><button class="sw" id="au_fg">Forgot password?</button></div>
-<p style="font-size:12px;margin-top:14px">25 free credits when you sign up — enough for 3 ultra-real photos. You stay logged in on this device until you log out.</p>
+<p style="font-size:12px;margin-top:14px">Free account — includes 3 free minutes a month of voice calls with Dream. You stay logged in on this device until you log out.</p>
 </div>
 <div class="feat">
 <div class="f1"><b>Ad Builder</b><span>Goal, client, platform → a scored script, shot plan and finished ad.</span></div>
@@ -458,9 +458,9 @@ summary{font-weight:700;cursor:pointer}details p{color:#cfd8d3;margin:8px 0 0}
 <div class="f4"><b>Photo Studio</b><span>Ultra-real photos. Fix one detail without re-making the whole image.</span></div>
 </div>
 <div class="lp"><h2>Simple pricing</h2><div class="lpp">
-<div><small>Starter</small><b>$19/mo</b><small>300 credits · ~3 ads</small></div>
-<div class="hot"><small>Pro · most popular</small><b>$49/mo</b><small>900 credits · ~9 ads</small></div>
-<div><small>Studio</small><b>$129/mo</b><small>2,600 credits · ~26 ads</small></div></div>
+<div><small>Starter</small><b>$19/mo</b><small>300 credits · ~2 ads</small></div>
+<div class="hot"><small>Pro · most popular</small><b>$49/mo</b><small>900 credits · ~6 ads</small></div>
+<div><small>Studio</small><b>$129/mo</b><small>2,600 credits · ~18 ads</small></div></div>
 <p style="font-size:13px;color:#9fb0a8;margin-top:10px">Need more? 100 credits for $6. Failed renders are refunded automatically.</p></div>
 <div class="ft"><span>© Dream Chase OS</span><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:lawntothemax@gmail.com">Support</a></div>
 </div>
@@ -700,10 +700,10 @@ async function planShots(){const sc=W.script||$('w_script').value.trim();W.scrip
   catch(e){W.shots=null;alertw(errText(e))}
   $('wnext').disabled=false;wshow()}
 const secs=t=>Math.max(1,t.split(/\s+/).length/2.5);
-function shotCost(s){const d=secs(s.text);if(s.type==='talk')return d*0.0667;return 0.15+(s.char==='ai'?0.15:0)+(d<=5?0.35:0.70)}
+function shotCost(s){const d=secs(s.text),v=Math.ceil(d*15/60);if(s.type==='talk')return v;return 12+(s.char==='ai'?12:0)+(d<=5?25:50)+v}
 function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
   W.shots.forEach((s,i)=>{tot+=shotCost(s);const c=document.createElement('div');c.className='shot';
-    const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~'+Math.ceil(shotCost(s)/0.024)+' cr';
+    const h=document.createElement('div');h.className='h';h.innerHTML='<span></span><em></em>';h.firstChild.textContent=(i+1)+' · '+(s.type==='talk'?'You on camera':'B-roll');h.lastChild.textContent='~'+shotCost(s)+' cr';
     const p=document.createElement('p');p.textContent='"'+s.text+'"';c.append(h,p);
     if(s.type==='broll'){const ta=document.createElement('textarea');ta.rows=2;ta.value=s.prompt;ta.oninput=()=>{s.prompt=ta.value;s.clip=null};c.appendChild(ta);
       const lab=document.createElement('label');lab.textContent='Character'+(s.suggest?' (suggested for this shot)':'');lab.style.cssText='display:block;font-size:13px;color:var(--dim);margin:10px 0 6px';c.appendChild(lab);
@@ -711,7 +711,7 @@ function drawShots(){const box=$('w_shots');box.innerHTML='';let tot=0;
       if(s.char==='upload'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.marginTop='8px';f.onchange=async()=>{try{cfg();s.charUrl=await fal.storage.upload(f.files[0]);lab.textContent='Character uploaded ✓'}catch(e){alertw(errText(e))}};c.appendChild(f)}
       if(s.char==='ai'){const d=document.createElement('input');d.style.marginTop='8px';d.placeholder='Describe them: e.g. friendly crew member, 25, green polo';d.value=s.charDesc;d.oninput=()=>{s.charDesc=d.value;s.charUrl=null};c.appendChild(d)}}
     box.appendChild(c)});
-  $('w_cost').textContent='Estimated: ~'+Math.ceil(tot/0.024)+' credits ('+W.shots.filter(s=>s.type==='talk').length+' on-camera, '+W.shots.filter(s=>s.type==='broll').length+' B-roll)'}
+  $('w_cost').textContent='Estimated: ~'+(tot+12)+' credits ('+W.shots.filter(s=>s.type==='talk').length+' on-camera, '+W.shots.filter(s=>s.type==='broll').length+' B-roll)'}
 
 /* big progress */
 let BP=null;
@@ -827,7 +827,7 @@ $('cred').onclick=()=>openSheet('plans');
 async function refreshMe(){try{ME=await fn('me');{const m=$('mtstat');if(m){m.innerHTML='';const a=document.createElement('span');a.textContent=(ME.heygen&&ME.avatar_id?'✓ Your avatar linked':'○ Avatar not linked')+' · '+(ME.voice_id?'✓ Your voice ready':'○ Voice not set up');m.appendChild(a);if(!(ME.heygen&&ME.avatar_id)||!ME.voice_id){const l=document.createElement('button');l.textContent='Set up';l.style.cssText='min-height:30px;font-size:12px;margin-left:8px;padding:0 10px';l.onclick=()=>openSheet(!(ME.heygen&&ME.avatar_id)?'avatar':'voice');m.appendChild(l)}}}$('cred').hidden=false;$('cred').textContent=ME.credits+' credits';$('a_cred').textContent=ME.credits;$('a_plan').textContent=ME.plan[0].toUpperCase()+ME.plan.slice(1);$('a_email').textContent=ME.email||'';
   if(ME.pending&&ME.pending.length)say('Studio is finishing setup ('+ME.pending.join(', ')+'). Some features will turn on shortly.')}catch(e){}}
 const INC={starter:['Ad Builder + script scoring','Ultra-real photos & tap-to-fix','Your face & voice','Commercial use'],pro:['Everything in Starter','3x the credits','Premium 10s scenes','Dream voice calls'],studio:['Everything in Pro','Best price per credit','Made for agencies & teams','Priority renders'],pack100:['Use on anything','Stack with any plan']};
-const PLANS=[['starter','Starter','$19/mo','300 credits a month · about 3 ads'],['pro','Pro','$49/mo','900 credits a month · about 9 ads · most popular'],['studio','Studio','$129/mo','2,600 credits a month · about 26 ads'],['pack100','Credit pack','$6','100 credits, one time']];
+const PLANS=[['starter','Starter','$19/mo','300 credits a month · about 2 ads'],['pro','Pro','$49/mo','900 credits a month · about 6 ads · most popular'],['studio','Studio','$129/mo','2,600 credits a month · about 18 ads'],['pack100','Credit pack','$6','100 credits, one time']];
 $('plans').innerHTML=PLANS.map(p=>'<div class="plan'+(p[0]==='pro'?' hot':'')+'"><h4>'+p[1]+'<b>'+p[2]+'</b></h4><p>'+p[3]+'</p><ul class="pinc">'+INC[p[0]].map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="'+(p[0]==='pro'?'p':'')+'" data-plan="'+p[0]+'">'+(p[0]==='pack100'?'Buy credits':'Choose '+p[1])+'</button></div>').join('');
 $('plans').querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.textContent='Opening checkout…';try{const {url}=await fn('checkout',{plan:b.dataset.plan});location.href=url}catch(e){b.textContent=e.message}});
 $('a_bill').onclick=async()=>{try{const {url}=await fn('portal');location.href=url}catch(e){$('a_bill').textContent=e.message}};
@@ -965,7 +965,7 @@ $('conns').innerHTML='';CONN.forEach(c=>{const r=document.createElement('div');r
   if(c[4]==='live'){b.textContent='Connect';b.className='p';b.onclick=()=>openSheet(c[5])}else{b.textContent='Notify me';b.onclick=async()=>{const {data:{session}}=await sb.auth.getSession();if(session)await sb.from('studio_waitlist').upsert({user_id:session.user.id,connector:c[1]});b.textContent='On the list ✓'}}
   $('conns').appendChild(r)});
 /* faq */
-const FAQ=[['What is a credit?','Credits pay for AI renders. A 5-second clip is about 15 credits, a photo is 3, a full 30-second ad is about 100. Failed renders are refunded automatically.'],
+const FAQ=[['What is a credit?','Credits pay for AI renders. A 5-second clip is about 25 credits, a photo is 12, a full 30-second ad is about 140. Voice calls with Dream: 3 free minutes every month, then 7 credits a minute. Failed renders are refunded automatically.'],
  ['Do I need HeyGen or ElevenLabs?','No for scenes and photos. For videos with you on camera, link your own HeyGen twin so it looks exactly like you. Your voice clone is made right in the app.'],
  ['Can I fix one thing without redoing everything?','Yes. Tap any person, object or place in a video or photo, choose Remove, Change, Replace or Enhance, and only that part is redrawn.'],
  ['Is my work saved?','Every render and draft saves to your account and this device. Stay logged in until you log out.'],
@@ -989,12 +989,12 @@ const INFO={
  'Ad Builder':['Turn a goal into a finished ad.',['Pick your goal, client and platform (Meta, TikTok, Reels, Shorts)','AI scores your script out of 10 and shows fixes — approve or keep yours','Shot plan with cost per clip, then voice, avatar, B-roll, music and edit — done','Edit any clip or the music later and rebuild only what changed']],
  'You, on camera':['Be in every ad without filming every ad.',['Link your HeyGen twin once — it looks exactly like you','Clone your voice in 60 seconds right in the app','Only the talking moments use your twin, so it costs less','B-roll fills the rest under your voice']],
  'Tap to fix':['Fix the one thing that\'s off.',['Tap any person, object or place in a video or photo','It outlines it and names it so you know it got it right','Remove, Change, Replace or Enhance — just that part','Every fix is a new version you can go back to']],
- 'Photo Studio':['Ultra-real photos, perfected.',['Describe it or upload your own photo','Tap a detail and change only that — no full redo','Matches the light, shadows and grain of the photo','About 3 credits a photo']]};
-function lpOpen(t,d,list,go){$('lpi_t').textContent=t;$('lpi_d').textContent=d;const ul=$('lpi_l');ul.innerHTML='';(list||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});$('lpi_go').textContent=go?'Continue':'Start free — 25 credits (3 photos)';$('lpi_go').onclick=go||signupFocus;$('lpi').classList.add('on')}
+ 'Photo Studio':['Ultra-real photos, perfected.',['Describe it or upload your own photo','Tap a detail and change only that — no full redo','Matches the light, shadows and grain of the photo','About 12 credits a photo']]};
+function lpOpen(t,d,list,go){$('lpi_t').textContent=t;$('lpi_d').textContent=d;const ul=$('lpi_l');ul.innerHTML='';(list||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});$('lpi_go').textContent=go?'Continue':'Create my free account';$('lpi_go').onclick=go||signupFocus;$('lpi').classList.add('on')}
 function signupFocus(){$('lpi').classList.remove('on');$('auth').scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('au_e').focus(),350)}
 $('lpi_x').onclick=()=>$('lpi').classList.remove('on');$('lpi').onclick=e=>{if(e.target.id==='lpi')$('lpi').classList.remove('on')};
 document.querySelectorAll('#auth .feat div').forEach(d=>{const k=d.querySelector('b').textContent;d.onclick=()=>{const i=INFO[k];lpOpen(k,i[0],i[1])}});
-const LPPL=['starter','pro','studio'];document.querySelectorAll('#auth .lpp div').forEach((d,i)=>d.onclick=()=>{S.set('dcs_wantplan',LPPL[i]);lpOpen(d.querySelector('small').textContent.split(' ·')[0]+' plan',d.querySelector('b').textContent+' — '+d.querySelectorAll('small')[1].textContent,['Create your free account first (25 credits)','Checkout opens right after, secured by Stripe','Cancel anytime from Manage billing'],signupFocus)});
+const LPPL=['starter','pro','studio'];document.querySelectorAll('#auth .lpp div').forEach((d,i)=>d.onclick=()=>{S.set('dcs_wantplan',LPPL[i]);lpOpen(d.querySelector('small').textContent.split(' ·')[0]+' plan',d.querySelector('b').textContent+' — '+d.querySelectorAll('small')[1].textContent,['Create your free account first','Checkout opens right after, secured by Stripe','Cancel anytime from Manage billing'],signupFocus)});
 (function(){const dr=document.querySelector('#auth .dream');if(!dr)return;const b=document.createElement('button');b.className='p';b.textContent='Start my dream free';b.style.marginTop='12px';b.onclick=signupFocus;dr.appendChild(b)})();
 /* after login: continue to the plan they picked */
 sb.auth.onAuthStateChange((ev,session)=>{if(session&&S.get('dcs_wantplan')){const p=S.get('dcs_wantplan');S.set('dcs_wantplan','');setTimeout(async()=>{try{const {url}=await fn('checkout',{plan:p});location.href=url}catch(e){openSheet('plans')}},800)}});
@@ -1077,21 +1077,21 @@ const lh=[];const lb=(t,w)=>{const m=document.createElement('div');m.className='
 lb("Hey! I'm Dream. Tell me what you sell and who you want to reach — I'll show you how to turn it into ads that work.",'ai');
 $('lsend').onclick=async()=>{const q=$('lq').value.trim();if(!q)return;$('lq').value='';lb(q,'me');lh.push('VISITOR: '+q);const w=document.createElement('div');w.className='msg ai';w.textContent='…';$('lch').appendChild(w);
   try{const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({history:lh})});const j=await r.json();w.textContent=j.reply;lh.push('DREAM: '+j.reply);
-    if(lh.length>=4&&!cb.querySelector('.cta')){const c=document.createElement('button');c.className='p cta';c.textContent='Start free — 25 credits (3 photos)';c.style.cssText='width:100%;margin-top:10px';c.onclick=signupFocus;cb.appendChild(c)}}catch(e){w.textContent='Try again in a moment.'}};
+    if(lh.length>=4&&!cb.querySelector('.cta')){const c=document.createElement('button');c.className='p cta';c.textContent='Create my free account';c.style.cssText='width:100%;margin-top:10px';c.onclick=signupFocus;cb.appendChild(c)}}catch(e){w.textContent='Try again in a moment.'}};
 const fq=mk('Questions','Straight answers.');FAQ.forEach(([q,a])=>{const d=document.createElement('details');const s=document.createElement('summary');s.textContent=q;const p=document.createElement('p');p.textContent=a;d.append(s,p);fq.appendChild(d)});A.querySelector('.ft').before(fq);
 })();
 
 
 /* ===== Dream voice call ===== */
-let conv=null,ctT=null;
+let conv=null,ctT=null,callId=null;
 $('dcall').onclick=async()=>{if(!ME)return showAuth();$('callv').classList.add('on');$('cst').textContent='Connecting…';$('ctm').textContent='0:00';
   try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({action:'call'})});
     const j=await r.json();if(!r.ok)throw new Error(j.error||'Call failed');await navigator.mediaDevices.getUserMedia({audio:true});
     const {Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@0/+esm');
-    conv=await Conversation.startSession({signedUrl:j.signed_url,onConnect:()=>{$('cst').textContent='Dream is listening';const t0=Date.now();ctT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('ctm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
+    callId=j.call_id;conv=await Conversation.startSession({signedUrl:j.signed_url,onConnect:()=>{$('cst').textContent=j.free_secs>0?'Dream is listening · '+Math.ceil(j.free_secs/60)+' free min left':'Dream is listening';try{const cid=conv&&conv.getId&&conv.getId();if(cid)pubCall('call_link',{call_id:callId,conversation_id:cid})}catch(e){}const t0=Date.now();ctT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),l=j.max_secs-s;$('ctm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(l===30)$('cst').textContent='30 seconds left';if(l<=0)endCall()},500)},
       onModeChange:m=>{const sp=m.mode==='speaking';$('orb').classList.toggle('speak',sp);$('cst').textContent=sp?'Dream is talking':'Dream is listening'},onDisconnect:endCall,onError:e=>{$('cst').textContent='Call error'}});refreshMe()}
   catch(e){$('cst').textContent=e.message;setTimeout(()=>{if(!conv)$('callv').classList.remove('on')},3500)}};
-async function endCall(){clearInterval(ctT);try{conv&&await conv.endSession()}catch(e){}conv=null;$('orb').classList.remove('speak');$('callv').classList.remove('on')}
+async function endCall(){clearInterval(ctT);try{if(conv&&!callId.linked){const cid=conv.getId&&conv.getId();if(cid)await pubCall('call_link',{call_id:callId,conversation_id:cid})}}catch(e){}try{conv&&await conv.endSession()}catch(e){}conv=null;if(callId){const c=callId;callId=null;pubCall('call_end',{call_id:c}).then(refreshMe).catch(()=>{})}$('orb').classList.remove('speak');$('callv').classList.remove('on')}
 $('cend').onclick=endCall;
 let muted=false;$('cmute').onclick=()=>{muted=!muted;try{conv&&conv.setMicMuted(muted)}catch(e){}$('cmute').textContent=muted?'Unmute':'Mute'};
 
@@ -1114,7 +1114,7 @@ const _lf=loadFeed;loadFeed=async function(){await _lf();if(!$('feed').hidden)re
 
 /* ===== referrals ===== */
 (function(){const q=new URLSearchParams(location.search).get('ref');if(q){S.set('dcs_ref',q.slice(0,20));history.replaceState(null,'',location.pathname+location.hash);
-  const box=document.querySelector('#auth .box');if(box){const v=document.createElement('div');v.className='invite';v.innerHTML='<div class="ib1">🎁 YOU\'RE INVITED</div><h3>Your friend unlocked <span>25 free credits</span> for you.</h3><p>Picture this: your phone buzzing with new customers while you\'re out working — because an ad you made in 5 minutes ran all morning. No film crew. No editor. You on camera without filming, in your own voice.</p><ul><li>Make your first ultra-real photo or video today</li><li>Tap anything to fix it — no do-overs</li><li>Keep your 25 bonus credits + 25 welcome credits</li></ul>';
+  const box=document.querySelector('#auth .box');if(box){const v=document.createElement('div');v.className='invite';v.innerHTML='<div class="ib1">🎁 YOU\'RE INVITED</div><h3>Your friend unlocked <span>25 free credits</span> for you.</h3><p>Picture this: your phone buzzing with new customers while you\'re out working — because an ad you made in 5 minutes ran all morning. No film crew. No editor. You on camera without filming, in your own voice.</p><ul><li>Make your first ultra-real photo or video today</li><li>Tap anything to fix it — no do-overs</li><li>Keep your 25 bonus credits</li></ul>';
   const c=document.createElement('button');c.className='p';c.textContent='Claim my free credits';c.style.cssText='width:100%;min-height:52px;margin-top:6px';c.onclick=()=>{document.getElementById('au_e').focus();document.getElementById('au_e').scrollIntoView({behavior:'smooth',block:'center'})};v.appendChild(c);box.prepend(v)}}})();
 async function pubCall(action,body={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Please log in.');const r=await fetch(SB_URL+'/functions/v1/studio-public',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({action,...body})});return r.json()}
 let refUrl='';
