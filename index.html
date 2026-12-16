@@ -730,11 +730,11 @@ function wopen(){wi=0;W.proj=null;$('wiz').classList.add('on');wshow()}
 $('wx').onclick=()=>$('wiz').classList.remove('on');
 $('wback').onclick=()=>{if(!wi)return $('wiz').classList.remove('on');wi--;wshow()};
 $('wnext').onclick=async()=>{const p=pages()[wi];
-  if(p==='script'&&!W.script){if(!$('w_script').value.trim())return alertw('Add a script or idea first.');return alertw('Tap "Write / check it" first.')}
+  if(p==='script'&&!W.script){if(!$('w_script').value.trim())return alertw('Add a script or idea first.');W.script=$('w_script').value.trim()}
   if(p==='script'){await planShots();if(!W.shots)return}
   if(p==='music'){return buildAd()}
   wi++;wshow()};
-function alertw(t){let e=$('w_err');if(!e){e=document.createElement('p');e.id='w_err';e.style.cssText='color:var(--err);font-size:14px';$('wb').prepend(e)}e.textContent=t;setTimeout(()=>e.textContent='',5000)}
+function alertw(t){let e=$('w_err');if(!e){e=document.createElement('p');e.id='w_err';e.style.cssText='color:var(--err);font-size:14px';$('wb').prepend(e)}e.textContent=t;setTimeout(()=>{if(e.textContent===t)e.textContent=''},15000)}
 function brief(){return {purpose:W.purpose,goal:W.goal,platform:W.plat,style:W.style==='street'?'Street Pitch (owner talks to camera, Jacob Miller local-service structure)':'Neon Demo (fully AI-animated, online/app style)',length_seconds:W.len,city:$('w_city').value,ideal_client:$('w_client').value,client_personality:$('w_pers').value,what_makes_us_different:$('w_diff').value,offer:$('w_offer').value,business:$('w_brand').value||'our business',owner:(ME&&ME.email||'the owner').split('@')[0]}}
 const PLAT=`Platform conversion rules. meta: hook in first 3 seconds, assume sound off so every key point must read in captions, state the benefit early, name the city for local, one clear CTA, social proof or guarantee lowers risk. tiktok: native creator tone, pattern-interrupt first line, fast pacing, no corporate feel, CTA soft but clear. instagram: polished but personal, visual payoff early, CTA to link/DM. shorts: strong hook, fast, end line that loops back to the start.`;
 const SCRIPTDOC=`You are a direct-response ad strategist and script doctor. Speaking pace ~2.5 words per second, so the script must fit length_seconds. ${PLAT}
