@@ -762,7 +762,14 @@ Reply ONLY JSON: {"hook_text":"","keywords":[""],"segments":[{"text":"","type":"
 async function planShots(){const sc=W.script||$('w_script').value.trim();W.script=sc;
   $('wnext').disabled=true;$('wnext').textContent='Planning…';
   try{if(!W.research){$('wnext').textContent='Researching…';try{W.research=await fn('research',{text:JSON.stringify(brief())+' SCRIPT: '+sc})}catch(e){W.research={items:[],refs:[]}}}
-    const r=await llm('STYLE: '+W.style+'\nLENGTH: '+W.len+'s\nSCRIPT: '+sc+'\nRESEARCH (use exactly in shot prompts): '+JSON.stringify({items:W.research.items,environment:W.research.environment_notes,avoid:W.research.must_avoid})+'\n'+REAL,SHOTDOC);
+    const rs='\nRESEARCH (use exactly in shot prompts): '+JSON.stringify({items:W.research.items,environment:W.research.environment_notes,avoid:W.research.must_avoid})+'\n'+REAL+'\nKeep each prompt under 45 words and each motion under 15 words so the JSON stays short.';
+    const r=await llm('STYLE: '+W.style+'\nLENGTH: '+W.len+'s\nSCRIPT: '+sc+rs,SHOTDOC);
+    // AI replies can get cut off on long scripts: plan whatever part of the script is missing and append it
+    const norm=x=>(x||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+    const allW=norm(sc);for(let pass=0;pass<3;pass++){const got=norm((r.segments||[]).map(z=>z.text).join(' ')).length;if(got>=allW.length-2)break;
+      const words=sc.split(/\s+/);const rest=words.slice(Math.max(0,Math.round(got*words.length/allW.length))).join(' ');if(!rest.trim())break;
+      const r2=await llm('STYLE: '+W.style+'\nLENGTH: continuation\nThis is the REST of the script (the opening was already planned; do not make the first segment a talk hook unless it is the final offer/CTA line).\nSCRIPT: '+rest+rs,SHOTDOC);
+      if(!(r2.segments||[]).length)break;r.segments=(r.segments||[]).concat(r2.segments)}
     W.meta={hook:r.hook_text||'',keywords:(r.keywords||[]).map(k=>k.toLowerCase())};
     W.shots=(r.segments||[]).filter(s=>s.text).map(s=>({text:s.text.trim(),type:W.style==='neon'?'broll':s.type,prompt:s.prompt||'',motion:s.motion||'',char:'none',suggest:s.character==='suggest',charUrl:null,charDesc:'',clip:null}));
     if(!W.shots.length)throw new Error('Could not plan shots, try again.');drawShots()}
