@@ -714,6 +714,10 @@ async function render(){if(isPic){try{await renderPhoto()}catch(e){view('final')
 
 /* ===== AD BUILDER ===== */
 const W={purpose:'ad',goal:'leads',plat:'meta',style:'street',look:'4a745243d7dd420bb3ebd6338f1ada98',len:30,music:'ai',script:'',shots:null,meta:null,proj:null};
+/* keep an unfinished ad build (shots, finished clips, voice) so a failed or interrupted build never pays twice */
+function saveBuild(){try{if(!W.shots)return;S.set('dcs_build',JSON.stringify({t:Date.now(),script:W.script,style:W.style,len:W.len,look:W.look,meta:W.meta,research:W.research||null,proj:W.proj&&{voiceUrl:W.proj.voiceUrl,align:W.proj.align,text:W.proj.text},shots:W.shots.map(z=>({text:z.text,type:z.type,prompt:z.prompt,motion:z.motion,char:z.char,suggest:z.suggest,charUrl:z.charUrl,charDesc:z.charDesc,frame:z.frame||null,clip:z.clip||null}))}))}catch(e){}}
+function restoreBuild(){try{if(W.shots)return;const b=JSON.parse(S.get('dcs_build')||'null');if(!b||Date.now()-b.t>3*864e5||!b.shots)return;Object.assign(W,{script:b.script,style:b.style,len:b.len,look:b.look,meta:b.meta,research:b.research||W.research,proj:b.proj||null,shots:b.shots});if($('w_script')&&!$('w_script').value.trim())$('w_script').value=b.script}catch(e){}}
+function clearBuild(){try{S.set('dcs_build','')}catch(e){}}
 const wpick=(id,k,cb)=>chips($(id),'x',v=>{W[k]=k==='len'?+v:v;cb&&cb(v)});
 const SDESC={street:'Owner talking to camera + realistic B-roll on every pain point, bold word-by-word captions, logo pop, punchy cuts. You appear only on the hook, intro and close — the rest is B-roll under your voice.',neon:'Fully AI-animated: neon all-caps hooks, glowing motion graphics, floating app screens, dark space. Your voice narrates; no on-camera footage.'};
 wpick('w_purpose','purpose');wpick('w_goal','goal');wpick('w_plat','plat');wpick('w_look','look');wpick('w_len','len');
@@ -726,7 +730,7 @@ let wi=0;
 function wshow(){const P=pages();wi=Math.max(0,Math.min(wi,P.length-1));document.querySelectorAll('.wp').forEach(d=>d.classList.toggle('on',d.dataset.p===P[wi]));
   $('dots').innerHTML=P.map((_,i)=>'<i class="'+(i<=wi?'on':'')+'"></i>').join('');$('wback').textContent=wi?'Back':'Cancel';
   $('wnext').textContent=P[wi]==='music'?'Build video':'Next';$('wb').scrollTop=0}
-function wopen(){wi=0;W.proj=null;$('wiz').classList.add('on');wshow()}
+function wopen(){wi=0;restoreBuild();if(!(W.shots&&W.shots.some(z=>z.clip||z.frame)))W.proj=null;$('wiz').classList.add('on');wshow()}
 $('wx').onclick=()=>$('wiz').classList.remove('on');
 $('wback').onclick=()=>{if(!wi)return $('wiz').classList.remove('on');wi--;wshow()};
 $('wnext').onclick=async()=>{const p=pages()[wi];
@@ -759,7 +763,7 @@ For each broll write "prompt": a vivid, specific shot for a video model that sho
 "character": "suggest" only if the shot clearly needs a specific recurring person (e.g. the owner or crew doing the work); otherwise "none". Prefer none.
 Also return hook_text (max 5 words, all caps, for a big on-screen hook) and keywords (6-10 single words from the script to emphasize in captions).
 Reply ONLY JSON: {"hook_text":"","keywords":[""],"segments":[{"text":"","type":"talk|broll","prompt":"still-image prompt following the realism rules","motion":"only what moves + camera move","character":"none|suggest"}]}`;
-async function planShots(){const sc=W.script||$('w_script').value.trim();W.script=sc;
+async function planShots(){const sc=W.script||$('w_script').value.trim();if(W.shots&&W.shots.length&&W.shots.map(z=>z.text).join(' ').replace(/\s+/g,' ').trim()===sc.replace(/\s+/g,' ').trim()&&W.shots.some(z=>z.clip||z.frame)){W.script=sc;drawShots();return}W.script=sc;
   $('wnext').disabled=true;$('wnext').textContent='Planning…';
   try{if(!W.research){$('wnext').textContent='Researching…';try{W.research=await fn('research',{text:JSON.stringify(brief())+' SCRIPT: '+sc})}catch(e){W.research={items:[],refs:[]}}}
     const rs='\nRESEARCH (use exactly in shot prompts): '+JSON.stringify({items:W.research.items,environment:W.research.environment_notes,avoid:W.research.must_avoid})+'\n'+REAL+'\nKeep each prompt under 45 words and each motion under 15 words so the JSON stays short.';
@@ -835,6 +839,7 @@ async function buildAd(){
   try{cfg()}catch(e){return alertw(e.message)}
   const AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();
   let mfile=W.music==='upload'?$('w_mfile').files[0]:null;if(W.music==='upload'&&!mfile)return alertw('Pick your music track.');
+  if(W.shots.some(z=>z.type==='talk'&&!z.clip)){try{const me=await fn('me');if(!me.heygen||!me.avatar_id){$('wiz').classList.remove('on');openSheet('avatar');say('Link your HeyGen account and pick your avatar first, so the parts of you talking can render. Nothing was charged.',1);return}}catch(e){}}
   $('wiz').classList.remove('on');bp(true);
   try{
     const P=W.proj||{};const text=W.shots.map(s=>s.text).join(' ');
@@ -844,6 +849,7 @@ async function buildAd(){
       const tv=await ttsUpload(text);align=tv.align;const vb=tv.blob;voiceUrl=tv.url;
       vbuf=await AC.decodeAudioData(await vb.arrayBuffer());done('voice');W.shots.forEach(s=>{if(s.type==='talk')s.clip=null})}
     else{align=P.align;vbuf=await AC.decodeAudioData(await (await fetch(voiceUrl)).arrayBuffer())}
+    W.proj=Object.assign({},P,{voiceUrl,align,text});saveBuild();
     /* timings */
     let pos=0;const st=align.character_start_times_seconds,en=align.character_end_times_seconds;
     W.shots.forEach(s=>{const a=pos,b=pos+s.text.length-1;s.t0=st[Math.min(a,st.length-1)]||0;s.t1=en[Math.min(b,en.length-1)]||s.t0+1;pos+=s.text.length+1});
@@ -857,8 +863,8 @@ async function buildAd(){
     /* clips in parallel */
     const jobs=[];
     W.shots.forEach((s,i)=>{if(s.clip)return;const d=s.b-s.a;
-      if(s.type==='talk'){task('c'+i,240,'Rendering you (HeyGen)');jobs.push(fal.storage.upload(new File([wavFrom(vbuf,s.a,s.b)],'seg.wav',{type:'audio/wav'})).then(heygenClip).then(u=>{s.clip=u;done('c'+i)}))}
-      else{task('c'+i,s.char!=='none'?150:100,'Rendering B-roll');jobs.push(brollClip(s,d).then(u=>{s.clip=u;done('c'+i)}))}});
+      if(s.type==='talk'){task('c'+i,240,'Rendering you (HeyGen)');jobs.push(fal.storage.upload(new File([wavFrom(vbuf,s.a,s.b)],'seg.wav',{type:'audio/wav'})).then(heygenClip).then(u=>{s.clip=u;done('c'+i);saveBuild()}))}
+      else{task('c'+i,s.char!=='none'?150:100,'Rendering B-roll');jobs.push(brollClip(s,d).then(u=>{s.clip=u;done('c'+i);saveBuild()}))}});
     let musicUrl=P.musicUrl&&P.musicKind===W.music+'|'+$('w_vibe').value?P.musicUrl:null;
     if(!musicUrl&&W.music==='upload')musicUrl=await fal.storage.upload(mfile);
     if(!musicUrl&&W.music==='ai'){task('music',45,'Making your beat');jobs.push((async()=>{try{musicUrl=(await fn('music',{prompt:$('w_vibe').value+', instrumental',ms:Math.ceil(vbuf.duration+2)*1000})).url}catch(e){}done('music')})())}
@@ -869,8 +875,8 @@ async function buildAd(){
     const url=await fal.storage.upload(new File([out.blob],'ad.'+out.ext,{type:out.blob.type}));
     const proj={text,voiceUrl,align,musicUrl,musicKind:W.music+'|'+$('w_vibe').value,shots:W.shots,meta:W.meta,style:W.style,look:W.look,len:W.len,script:W.script,brief:brief()};
     bp(false);lib.unshift({url,name:(W.style==='street'?'Street Pitch · ':'Neon Demo · ')+text.slice(0,28),t:Date.now(),proj});lib=lib.slice(0,60);S.set('dcs_lib',JSON.stringify(lib));load(url);
-    say('Your ad is ready. Tap "Edit ad" to swap clips or music.');
-  }catch(e){bp(false);say(errText(e),1)}}
+    clearBuild();say('Your ad is ready. Tap "Edit ad" to swap clips or music.');
+  }catch(e){bp(false);saveBuild();say(errText(e)+' Finished clips are saved. Tap Build a full ad to pick up where it stopped.',1)}}
 
 function loadVid(u){return new Promise(res=>{const v=document.createElement('video');v.crossOrigin='anonymous';v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;let ok=false;const f=()=>{if(!ok){ok=true;res(v)}};v.oncanplaythrough=f;v.onerror=f;setTimeout(f,15000);v.load()})}
 async function assemble(AC,vbuf,musicUrl,words){
