@@ -555,7 +555,8 @@ async function run(model,input,label,est,retryOf){cfg();prog(true,label,est);
   try{const r=await fal.subscribe(model,{input,retryOf,onQueueUpdate:u=>{if(u.status!=='IN_QUEUE')prog.set('run')}});prog.done();await new Promise(r=>setTimeout(r,700));return r.data}
   finally{prog(false)}}
 async function quick(model,input){cfg();return (await fal.subscribe(model,{input})).data}
-async function llm(prompt,system,images,free){const d=free?await pubCall('llm_free',{kind:free===true?'director':free,prompt,images:images||[]}).then(j=>{if(j.error)throw new Error(j.error);return j}):await fn('llm',{prompt,system,images:images||[]});const m=(d.output||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI reply was unclear, try again.');return JSON.parse(m[0])}
+let _jr=null;async function parseAIJson(txt){const m=(txt||'').replace(/```(?:json)?/g,'').match(/\{[\s\S]*\}?/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){try{if(!_jr)_jr=(await import('https://cdn.jsdelivr.net/npm/jsonrepair@3/+esm')).jsonrepair;return JSON.parse(_jr(m[0]))}catch(e2){return null}}}
+async function llm(prompt,system,images,free,_retry){const d=free?await pubCall('llm_free',{kind:free===true?'director':free,prompt:_retry?prompt+'\n\nIMPORTANT: reply with ONE strictly valid JSON object only. Escape every double quote inside strings as \\". Keep it compact.':prompt,images:images||[]}).then(j=>{if(j.error)throw new Error(j.error);return j}):await fn('llm',{prompt:_retry?prompt+'\n\nIMPORTANT: reply with ONE strictly valid JSON object only. Escape every double quote inside strings. Keep it compact.':prompt,system,images:images||[]});const o=await parseAIJson(d.output);if(o)return o;if(!_retry)return llm(prompt,system,images,free,true);throw new Error('AI reply was unclear, try again.')}
 
 /* settings */
 $('setb').onclick=()=>openSheet('account');
